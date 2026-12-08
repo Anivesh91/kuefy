@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -109,8 +109,8 @@ const ScrollableQueueJourney = ({ playPreviewChime, chimePlayed }) => {
                   dur="11s"
                   repeatCount="indefinite"
                   calcMode="linear"
-                  keyTimes="0; 0.18; 0.30; 0.50; 0.62; 0.82; 0.92; 0.98; 1"
-                  keyPoints="0; 0.18; 0.18; 0.50; 0.50; 0.84; 0.84; 1; 1"
+                  keyTimes="0; 0.16; 0.28; 0.48; 0.60; 0.82; 0.92; 0.98; 1"
+                  keyPoints="0; 0.126; 0.126; 0.483; 0.483; 0.858; 0.858; 1; 1"
                 />
                 <animate
                   attributeName="opacity"
@@ -124,7 +124,7 @@ const ScrollableQueueJourney = ({ playPreviewChime, chimePlayed }) => {
               </g>
 
               {/* Waypoint 1: Joined */}
-              <g transform="translate(180, 163)" className="cursor-default">
+              <g transform="translate(180, 156)" className="cursor-default">
                 <circle r="18" className="fill-[#184E38]/10 dark:fill-emerald-400/10" />
                 <circle r="9" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-[#184E38] dark:stroke-emerald-400" strokeWidth="2.5" />
                 <circle r="3.5" className="fill-[#184E38] dark:fill-emerald-400" />
@@ -147,8 +147,8 @@ const ScrollableQueueJourney = ({ playPreviewChime, chimePlayed }) => {
                 </motion.g>
               </g>
 
-              {/* Waypoint 3: Now Serving & Chime */}
-              <g transform="translate(1000, 98)" onClick={playPreviewChime} className="cursor-pointer group">
+              {/* Waypoint 3: Expanding Pulse Ring (separate from button bounds so focus ring stays steady) */}
+              <g transform="translate(1000, 103)" aria-hidden="true" className="pointer-events-none">
                 <motion.circle
                   r="20"
                   stroke="#10B981"
@@ -157,12 +157,47 @@ const ScrollableQueueJourney = ({ playPreviewChime, chimePlayed }) => {
                   animate={{ scale: [1, 2.3], opacity: [0.75, 0] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
                 />
+              </g>
+
+              {/* Waypoint 3: Now Serving & Chime */}
+              <g
+                transform="translate(1000, 103)"
+                onClick={playPreviewChime}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    playPreviewChime();
+                  }
+                }}
+                tabIndex={0}
+                role="button"
+                aria-label="Play preview chime"
+                className="cursor-pointer group focus:outline-none focus-visible:outline-none"
+              >
+                <circle
+                  r="25"
+                  fill="none"
+                  strokeWidth="2"
+                  className="stroke-emerald-500 opacity-0 group-focus-visible:opacity-100 transition-opacity"
+                />
                 <circle r="20" className="fill-emerald-500/15 group-hover:fill-emerald-500/25 transition-colors" />
                 <circle r="10" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-emerald-500" strokeWidth="2.5" />
                 <circle r="4" className="fill-emerald-500" />
-                <rect x="-85" y="24" width="170" height="26" rx="13" className="fill-white dark:fill-stone-800 stroke-stone-200 dark:stroke-stone-700 shadow-2xs group-hover:shadow transition-shadow" strokeWidth="1" />
+                <rect
+                  x="-85"
+                  y="24"
+                  width="170"
+                  height="26"
+                  rx="13"
+                  className={`fill-white dark:fill-stone-800 shadow-2xs group-hover:shadow transition-all ${
+                    chimePlayed
+                      ? 'stroke-emerald-500 dark:stroke-emerald-400'
+                      : 'stroke-stone-200 dark:stroke-stone-700'
+                  }`}
+                  strokeWidth={chimePlayed ? '1.5' : '1'}
+                />
                 <text y="41" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[10.5px] font-bold uppercase tracking-wider">
-                  03. Window 03 Ready 🔔
+                  {chimePlayed ? '03. Chime Playing 🔔' : '03. Window 03 Ready 🔔'}
                 </text>
               </g>
             </svg>
@@ -179,11 +214,21 @@ const ScrollableQueueJourney = ({ playPreviewChime, chimePlayed }) => {
 export const LandingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [chimePlayed, setChimePlayed] = useState(false);
+  const chimeTimeoutRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (chimeTimeoutRef.current) {
+        clearTimeout(chimeTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const playPreviewChime = () => {
     try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
@@ -193,10 +238,16 @@ export const LandingPage = () => {
       gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
+      osc.onended = () => {
+        audioCtx.close().catch(() => {});
+      };
       osc.start();
       osc.stop(audioCtx.currentTime + 0.8);
       setChimePlayed(true);
-      setTimeout(() => setChimePlayed(false), 2000);
+      if (chimeTimeoutRef.current) {
+        clearTimeout(chimeTimeoutRef.current);
+      }
+      chimeTimeoutRef.current = setTimeout(() => setChimePlayed(false), 2000);
     } catch (e) {
       console.warn('Audio chime failed:', e);
     }
