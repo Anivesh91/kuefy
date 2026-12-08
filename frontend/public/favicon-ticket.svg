@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ticketBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E6549"/>
+      <stop offset="100%" stop-color="#113A29"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle Rounded Container -->
+  <rect width="64" height="64" rx="16" fill="url(#ticketBg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <!-- Minimalist Digital Ticket Shape with Notch -->
+  <path d="M 16 16 C 16 13, 18 11, 21 11 L 43 11 C 46 11, 48 13, 48 16 L 48 27 C 45.5 27, 43.5 29, 43.5 32 C 43.5 35, 45.5 37, 48 37 L 48 48 C 48 51, 46 53, 43 53 L 21 53 C 18 53, 16 51, 16 48 L 16 37 C 18.5 37, 20.5 35, 20.5 32 C 20.5 29, 18.5 27, 16 27 Z" fill="#FAF8F3"/>
+  <!-- Bold Geometric K Inside Ticket -->
+  <path d="M 25 21 L 28.5 21 L 28.5 43 L 25 43 Z M 28.5 31.5 L 36.5 21 L 40.5 21 L 31.5 33 L 41 43 L 36.5 43 L 28.5 34.5 Z" fill="#184E38"/>
+  <!-- Status dot -->
+  <circle cx="41.5" cy="16.5" r="2.5" fill="#10B981"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="kuefyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E6549"/>
+      <stop offset="100%" stop-color="#113A29"/>
+    </linearGradient>
+    <linearGradient id="mintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8F5EE"/>
+      <stop offset="100%" stop-color="#A7D7BC"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle Rounded Container -->
+  <rect width="64" height="64" rx="16" fill="url(#kuefyBg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <!-- K Stem -->
+  <rect x="16" y="15" width="7" height="34" rx="3.5" fill="#FFFFFF"/>
+  <!-- K Diagonal Upper Arm (Mint Gradient) -->
+  <path d="M23 32 L36 18 C37.5 16.5 40 17 40 19 L40 21.5 C40 22.5 39.5 23.5 38.5 24.5 L28 35 Z" fill="url(#mintGrad)"/>
+  <!-- K Diagonal Lower Arm -->
+  <path d="M26 31 L39 45.5 C40.5 47 40.5 49 39 50 L37.5 50.5 C36 50.5 35 49.8 34 48.8 L22 36 Z" fill="#FFFFFF"/>
+  <!-- Live Queue Signal Dot (Emerald Beacon) -->
+  <circle cx="47" cy="17" r="4.5" fill="#34D399"/>
+</svg>

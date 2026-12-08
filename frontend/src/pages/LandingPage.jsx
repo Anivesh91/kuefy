@@ -16,146 +16,165 @@ import {
 } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
-/* Full-Page Background Queue Flow Curve (Zero Card Container)                */
+/* Dedicated Scrollable Queue Journey Flow Section                            */
+/* (Placed in natural page scroll flow — not stuck over hero text)            */
 /* -------------------------------------------------------------------------- */
-const BackgroundQueueJourney = () => {
+const ScrollableQueueJourney = ({ playPreviewChime, chimePlayed }) => {
   return (
-    <div className="absolute inset-0 w-full h-[720px] sm:h-[800px] overflow-hidden pointer-events-none z-0">
-      <svg
-        viewBox="0 0 1440 620"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMid slice"
-        className="w-full h-full opacity-65 dark:opacity-35 transition-opacity"
-      >
-        <defs>
-          {/* Main Wave Gradient */}
-          <linearGradient id="queueFlowGrad" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#184E38" stopOpacity="0.1" />
-            <stop offset="20%" stopColor="#184E38" stopOpacity="0.75" />
-            <stop offset="50%" stopColor="#D95D39" stopOpacity="0.85" />
-            <stop offset="80%" stopColor="#10B981" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0.1" />
-          </linearGradient>
+    <section className="relative py-14 sm:py-20 border-y border-stone-200/80 dark:border-stone-800/80 bg-[#FAF8F3]/70 dark:bg-stone-900/40 backdrop-blur-sm overflow-hidden transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Subtle Section Indicator */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+            </span>
+            <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#3F6451] dark:text-[#A7D7BC]">
+              LIVE QUEUE JOURNEY FLOW
+            </span>
+          </div>
+          <span className="text-xs font-mono text-[#59665F] dark:text-stone-400 opacity-80">
+            From QR standee scan to counter chime →
+          </span>
+        </div>
 
-          {/* Soft Wave Glow */}
-          <linearGradient id="queueFlowGlow" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#184E38" stopOpacity="0" />
-            <stop offset="25%" stopColor="#184E38" stopOpacity="0.25" />
-            <stop offset="50%" stopColor="#D95D39" stopOpacity="0.25" />
-            <stop offset="80%" stopColor="#10B981" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-          </linearGradient>
-
-          {/* Glow Filter */}
-          <filter id="waveBlur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="8" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-          </filter>
-        </defs>
-
-        {/* Ambient Blurred Shadow Curve */}
-        <path
-          d="M -60 400 C 260 500, 480 270, 720 370 C 960 470, 1180 250, 1500 350"
-          stroke="url(#queueFlowGlow)"
-          strokeWidth="16"
-          fill="none"
-          filter="url(#waveBlur)"
-        />
-
-        {/* Delicate Secondary Echo Dashed Line */}
-        <path
-          d="M -60 415 C 260 515, 480 285, 720 385 C 960 485, 1180 265, 1500 365"
-          stroke="currentColor"
-          className="text-[#184E38]/20 dark:text-emerald-500/15"
-          strokeWidth="1"
-          strokeDasharray="4 6"
-          fill="none"
-        />
-
-        {/* Primary Flowing Journey Curve */}
-        <path
-          d="M -60 400 C 260 500, 480 270, 720 370 C 960 470, 1180 250, 1500 350"
-          stroke="url(#queueFlowGrad)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          fill="none"
-        />
-
-        {/* Traveling Energy Pulse Along Path */}
-        <motion.circle
-          r="5.5"
-          className="fill-[#184E38] dark:fill-emerald-400"
-          animate={{
-            cx: [-60, 200, 480, 720, 960, 1200, 1500],
-            cy: [400, 455, 290, 370, 450, 275, 350],
-            scale: [0.8, 1.25, 0.9, 1.3, 0.9, 1.2, 0.8],
-          }}
-          transition={{
-            duration: 8.5,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
-
-        {/* Waypoint 1: Joined */}
-        <g transform="translate(240, 455)">
-          <circle r="16" className="fill-[#184E38]/10 dark:fill-emerald-400/10" />
-          <circle r="8" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-[#184E38] dark:stroke-emerald-400" strokeWidth="2.5" />
-          <circle r="3" className="fill-[#184E38] dark:fill-emerald-400" />
-          <text
-            y="26"
-            textAnchor="middle"
-            className="fill-[#59665F] dark:fill-stone-400 font-mono text-[10px] font-semibold tracking-wider uppercase"
-          >
-            Joined Remotely
-          </text>
-        </g>
-
-        {/* Waypoint 2: Roaming & Saved Time */}
-        <g transform="translate(720, 370)">
-          <motion.g animate={{ y: [0, -4, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}>
-            <circle r="18" className="fill-[#D95D39]/15" />
-            <circle r="9" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-[#D95D39]" strokeWidth="2.5" />
-            <circle r="3.5" className="fill-[#D95D39]" />
-            <text
-              y="-16"
-              textAnchor="middle"
-              className="fill-[#D95D39] font-mono text-[10px] font-bold tracking-wider uppercase"
+        {/* Scrollable Track: Horizontal swipe on small screens, full-width on desktop */}
+        <div className="overflow-x-auto scrollbar-none pb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="min-w-[880px] lg:min-w-full">
+            <svg
+              viewBox="0 0 1200 230"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-full h-auto overflow-visible select-none"
             >
-              12 min saved • Roaming
-            </text>
-          </motion.g>
-        </g>
+              <defs>
+                {/* Main Flow Gradient */}
+                <linearGradient id="journeyFlowGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#184E38" stopOpacity="0.2" />
+                  <stop offset="15%" stopColor="#184E38" stopOpacity="0.85" />
+                  <stop offset="50%" stopColor="#D95D39" stopOpacity="0.9" />
+                  <stop offset="85%" stopColor="#10B981" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0.2" />
+                </linearGradient>
 
-        {/* Waypoint 3: Now Serving & Chime */}
-        <g transform="translate(1220, 275)">
-          <motion.circle
-            r="16"
-            stroke="#10B981"
-            strokeWidth="1.5"
-            fill="none"
-            animate={{ scale: [1, 2.2], opacity: [0.7, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
-          />
-          <circle r="18" className="fill-emerald-500/15" />
-          <circle r="9" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-emerald-500" strokeWidth="2.5" />
-          <circle r="3.5" className="fill-emerald-500" />
-          <text
-            y="26"
-            textAnchor="middle"
-            className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[10px] font-bold tracking-wider uppercase"
-          >
-            Your Turn • Window 03
-          </text>
-        </g>
-      </svg>
-    </div>
+                {/* Ambient Soft Glow */}
+                <linearGradient id="journeyFlowGlow" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#184E38" stopOpacity="0" />
+                  <stop offset="20%" stopColor="#184E38" stopOpacity="0.25" />
+                  <stop offset="50%" stopColor="#D95D39" stopOpacity="0.25" />
+                  <stop offset="85%" stopColor="#10B981" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+                </linearGradient>
+
+                {/* Soft Blur Filter */}
+                <filter id="journeyGlowBlur" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+
+              {/* Ambient Glow Trail */}
+              <path
+                d="M 40 135 C 220 205, 400 75, 580 125 C 760 175, 940 65, 1160 115"
+                stroke="url(#journeyFlowGlow)"
+                strokeWidth="18"
+                fill="none"
+                filter="url(#journeyGlowBlur)"
+              />
+
+              {/* Echo Dashed Curve */}
+              <path
+                d="M 40 148 C 220 218, 400 88, 580 138 C 760 188, 940 78, 1160 128"
+                stroke="currentColor"
+                className="text-[#184E38]/20 dark:text-emerald-500/15"
+                strokeWidth="1"
+                strokeDasharray="4 6"
+                fill="none"
+              />
+
+              {/* Primary Journey Flow Curve */}
+              <path
+                d="M 40 135 C 220 205, 400 75, 580 125 C 760 175, 940 65, 1160 115"
+                stroke="url(#journeyFlowGrad)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                fill="none"
+              />
+
+              {/* Smooth Traveling Energy Pulse along Curve */}
+              <g>
+                <animateMotion
+                  path="M 40 135 C 220 205, 400 75, 580 125 C 760 175, 940 65, 1160 115"
+                  dur="11s"
+                  repeatCount="indefinite"
+                  calcMode="linear"
+                  keyTimes="0; 0.18; 0.30; 0.50; 0.62; 0.82; 0.92; 0.98; 1"
+                  keyPoints="0; 0.18; 0.18; 0.50; 0.50; 0.84; 0.84; 1; 1"
+                />
+                <animate
+                  attributeName="opacity"
+                  dur="11s"
+                  repeatCount="indefinite"
+                  keyTimes="0; 0.04; 0.94; 1"
+                  values="0; 1; 1; 0"
+                />
+                <circle cx="0" cy="0" r="14" className="fill-[#184E38]/20 dark:fill-emerald-400/20" />
+                <circle cx="0" cy="0" r="6" className="fill-[#184E38] dark:fill-emerald-400 shadow-sm" />
+              </g>
+
+              {/* Waypoint 1: Joined */}
+              <g transform="translate(180, 163)" className="cursor-default">
+                <circle r="18" className="fill-[#184E38]/10 dark:fill-emerald-400/10" />
+                <circle r="9" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-[#184E38] dark:stroke-emerald-400" strokeWidth="2.5" />
+                <circle r="3.5" className="fill-[#184E38] dark:fill-emerald-400" />
+                <rect x="-65" y="24" width="130" height="26" rx="13" className="fill-white dark:fill-stone-800 stroke-stone-200 dark:stroke-stone-700 shadow-2xs" strokeWidth="1" />
+                <text y="41" textAnchor="middle" className="fill-[#184E38] dark:fill-[#A7D7BC] font-mono text-[10.5px] font-bold uppercase tracking-wider">
+                  01. Joined Remotely
+                </text>
+              </g>
+
+              {/* Waypoint 2: Roaming & Saved Time */}
+              <g transform="translate(580, 125)" className="cursor-default">
+                <motion.g animate={{ y: [0, -5, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}>
+                  <circle r="20" className="fill-[#D95D39]/15" />
+                  <circle r="10" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-[#D95D39]" strokeWidth="2.5" />
+                  <circle r="4" className="fill-[#D95D39]" />
+                  <rect x="-78" y="-48" width="156" height="26" rx="13" className="fill-white dark:fill-stone-800 stroke-stone-200 dark:stroke-stone-700 shadow-2xs" strokeWidth="1" />
+                  <text y="-31" textAnchor="middle" className="fill-[#D95D39] font-mono text-[10.5px] font-bold uppercase tracking-wider">
+                    02. 12 min saved • Roam
+                  </text>
+                </motion.g>
+              </g>
+
+              {/* Waypoint 3: Now Serving & Chime */}
+              <g transform="translate(1000, 98)" onClick={playPreviewChime} className="cursor-pointer group">
+                <motion.circle
+                  r="20"
+                  stroke="#10B981"
+                  strokeWidth="1.5"
+                  fill="none"
+                  animate={{ scale: [1, 2.3], opacity: [0.75, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+                />
+                <circle r="20" className="fill-emerald-500/15 group-hover:fill-emerald-500/25 transition-colors" />
+                <circle r="10" className="fill-[#FAF8F3] dark:fill-[#151D18] stroke-emerald-500" strokeWidth="2.5" />
+                <circle r="4" className="fill-emerald-500" />
+                <rect x="-85" y="24" width="170" height="26" rx="13" className="fill-white dark:fill-stone-800 stroke-stone-200 dark:stroke-stone-700 shadow-2xs group-hover:shadow transition-shadow" strokeWidth="1" />
+                <text y="41" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[10.5px] font-bold uppercase tracking-wider">
+                  03. Window 03 Ready 🔔
+                </text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 
 /* -------------------------------------------------------------------------- */
-/* Main Landing Page                                                          */
+/* Main Landing Page Component                                                */
 /* -------------------------------------------------------------------------- */
 export const LandingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -196,7 +215,7 @@ export const LandingPage = () => {
     <div className="relative min-h-screen w-full bg-[#F5F2EB] text-[#1C2520] dark:bg-[#131B17] dark:text-[#E8EFEA] selection:bg-[#184E38] selection:text-white overflow-hidden transition-colors duration-200">
       {/* Ambient Floating Glow Blobs */}
       <motion.div
-        className="absolute -top-32 -left-32 w-96 h-96 bg-[#EBE4D5]/70 dark:bg-[#184E38]/10 rounded-full blur-3xl pointer-events-none"
+        className="absolute -top-32 -left-32 w-96 h-96 rounded-full pointer-events-none transform-gpu will-change-transform bg-[radial-gradient(circle,_rgba(235,228,213,0.85)_0%,_transparent_70%)] dark:bg-[radial-gradient(circle,_rgba(24,78,56,0.25)_0%,_transparent_70%)]"
         animate={{
           x: [0, 30, -20, 0],
           y: [0, 40, -10, 0],
@@ -205,7 +224,7 @@ export const LandingPage = () => {
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className="absolute top-1/3 -right-36 w-[450px] h-[450px] bg-[#E8E0CE]/60 dark:bg-[#184E38]/10 rounded-full blur-3xl pointer-events-none"
+        className="absolute top-1/3 -right-36 w-[450px] h-[450px] rounded-full pointer-events-none transform-gpu will-change-transform bg-[radial-gradient(circle,_rgba(232,224,206,0.8)_0%,_transparent_70%)] dark:bg-[radial-gradient(circle,_rgba(24,78,56,0.22)_0%,_transparent_70%)]"
         animate={{
           x: [0, -40, 20, 0],
           y: [0, -30, 15, 0],
@@ -214,16 +233,13 @@ export const LandingPage = () => {
         transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      {/* Full-Page Background Queue Wave Curve (Spanning seamlessly in background) */}
-      <BackgroundQueueJourney />
-
-      {/* Hero Section */}
+      {/* 1. Hero Section (Clean, spacious, zero overlapping clutter) */}
       <section className="relative pt-12 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10">
         <div className="text-center max-w-4xl mx-auto">
           {/* Eyebrow Badge */}
           <motion.div
-            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FAF8F3]/80 dark:bg-stone-900/80 border border-stone-200/80 dark:border-stone-800 text-[#3F6451] dark:text-[#A7D7BC] text-[11px] font-bold tracking-[0.2em] uppercase mb-8 shadow-2xs"
           >
@@ -236,8 +252,8 @@ export const LandingPage = () => {
           <h1 className="font-serif text-5xl sm:text-6xl lg:text-[76px] font-normal text-[#1A231E] dark:text-white leading-[1.06] tracking-tight">
             <motion.span
               className="inline-block"
-              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
               Your day shouldn’t
@@ -245,8 +261,8 @@ export const LandingPage = () => {
             <br className="hidden sm:inline" />
             <motion.span
               className="inline-block text-[#184E38] dark:text-[#A7D7BC] italic font-serif"
-              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
               have to stand still.
@@ -338,7 +354,13 @@ export const LandingPage = () => {
         </div>
       </section>
 
-      {/* How it Works Section */}
+      {/* 2. Dedicated Scrollable Journey Flow (Natural scroll, un-cluttered) */}
+      <ScrollableQueueJourney
+        playPreviewChime={playPreviewChime}
+        chimePlayed={chimePlayed}
+      />
+
+      {/* 3. How it Works Section */}
       <section className="py-20 bg-white/70 dark:bg-stone-900/60 border-t border-stone-200/80 dark:border-stone-800 transition-colors duration-200 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
@@ -396,7 +418,7 @@ export const LandingPage = () => {
         </div>
       </section>
 
-      {/* Feature Bento Grid */}
+      {/* 4. Feature Bento Grid */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-[11px] font-bold tracking-[0.2em] text-[#3F6451] dark:text-[#A7D7BC] uppercase">
@@ -440,7 +462,7 @@ export const LandingPage = () => {
         </div>
       </section>
 
-      {/* Bottom CTA Banner */}
+      {/* 5. Bottom CTA Banner */}
       <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10">
         <div className="bg-[#184E38] rounded-3xl p-8 sm:p-14 text-white text-center relative overflow-hidden shadow-soft-lift">
           <div className="relative z-10 max-w-2xl mx-auto">
