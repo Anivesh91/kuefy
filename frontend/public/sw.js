@@ -28,8 +28,8 @@ self.addEventListener('push', (event) => {
 
   const notificationOptions = {
     body: data.body,
-    icon: '/favicon.ico',
-    badge: '/favicon.ico',
+    icon: '/favicon.svg',
+    badge: '/favicon.svg',
     vibrate: [300, 100, 300, 100, 300],
     tag: data.tag || 'kuefy-turn-alert',
     renotify: true,

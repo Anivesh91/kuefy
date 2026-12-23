@@ -44,7 +44,6 @@ export const SocketProvider = ({ children }) => {
 
     socketInstance.on('connect', () => {
       setIsConnected(true);
-      console.log('[Socket.IO] Connected:', socketInstance.id);
 
       // Re-subscribe to all active rooms on initial connect and reconnects
       activeSubsRef.current.forEach((sub) => {
@@ -52,9 +51,8 @@ export const SocketProvider = ({ children }) => {
       });
     });
 
-    socketInstance.on('disconnect', (reason) => {
+    socketInstance.on('disconnect', () => {
       setIsConnected(false);
-      console.log('[Socket.IO] Disconnected:', reason);
     });
 
     socketInstance.on('connect_error', (error) => {
@@ -106,7 +104,7 @@ export const SocketProvider = ({ children }) => {
   }, [socket]);
 
   const joinOwnerRoom = useCallback((ownerId) => {
-    const token = localStorage.getItem('kuefy_token') || localStorage.getItem('queueless_token');
+    const token = localStorage.getItem('kuefy_token');
     if (!token) return;
     const key = 'owner';
     const sub = { type: 'owner', payload: { ownerId, token } };
@@ -117,7 +115,7 @@ export const SocketProvider = ({ children }) => {
   }, [socket]);
 
   const leaveOwnerRoom = useCallback(() => {
-    const token = localStorage.getItem('kuefy_token') || localStorage.getItem('queueless_token');
+    const token = localStorage.getItem('kuefy_token');
     activeSubsRef.current.delete('owner');
     if (socket && socket.connected) {
       socket.emit('leave:owner', { token });

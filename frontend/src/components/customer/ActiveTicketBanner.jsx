@@ -14,25 +14,16 @@ export const ActiveTicketBanner = () => {
 
   const purgeTicketFromStorage = (publicToken) => {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem('kuefy_active_tickets') ||
-          localStorage.getItem('queueless_active_tickets') ||
-          '[]'
-      );
+      const saved = JSON.parse(localStorage.getItem('kuefy_active_tickets') || '[]');
       const updated = saved.filter((t) => t.publicToken !== publicToken);
       localStorage.setItem('kuefy_active_tickets', JSON.stringify(updated));
-      localStorage.removeItem('queueless_active_tickets');
     } catch (e) {}
     setActiveTicket(null);
   };
 
   const verifyAndLoadActiveTicket = async () => {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem('kuefy_active_tickets') ||
-          localStorage.getItem('queueless_active_tickets') ||
-          '[]'
-      );
+      const saved = JSON.parse(localStorage.getItem('kuefy_active_tickets') || '[]');
       if (!Array.isArray(saved) || saved.length === 0) {
         setActiveTicket(null);
         return;
@@ -149,7 +140,7 @@ export const ActiveTicketBanner = () => {
             }`}
           >
             <div className="flex items-center gap-2.5 flex-wrap justify-center sm:justify-start">
-              <LiveSignalDot color={isCalled ? 'emerald' : 'emerald'} size="sm" />
+              <LiveSignalDot color="emerald" size="sm" />
               <span className="font-mono uppercase tracking-wider text-[10px] text-white/70">
                 {isCalled ? 'Your Turn!' : 'Active Ticket'}
               </span>

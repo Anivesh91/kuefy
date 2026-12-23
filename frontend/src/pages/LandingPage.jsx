@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { playChime } from '../utils/playChime';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -100,25 +101,9 @@ export const LandingPage = () => {
   }, []);
 
   const playPreviewChime = () => {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const audioCtx = new AudioCtx();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.24, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.008, audioCtx.currentTime + 0.8);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.8);
+    if (playChime({ volume: 0.24, duration: 0.8, delay: 0.14 })) {
       setChimePlayed(true);
       setTimeout(() => setChimePlayed(false), 1800);
-    } catch (e) {
-      console.warn('Audio chime failed:', e);
     }
   };
 

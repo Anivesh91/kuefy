@@ -71,20 +71,6 @@
     background-size: 22px 22px;
   }
 
-  /* Subtle hairline grid */
-  .bg-line-grid {
-    background-image:
-      linear-gradient(to right, rgba(9, 9, 11, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(9, 9, 11, 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-  .dark .bg-line-grid {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
   /* Hide scrollbar while keeping scroll */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -130,87 +116,5 @@
   .mask-fade-x {
     mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
     -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-  }
-}
-
-/* Rising Ball Loader rethemed to Obsidian + Emerald Signal */
-:root {
-  --loader-ball-color: #10B981;
-  --loader-ball-glow: 0 0 18px rgba(16, 185, 129, 0.35);
-  --loader-step-color: #D4D4D8;
-  --loader-step-fade: rgba(212, 212, 216, 0);
-}
-
-.dark {
-  --loader-ball-color: #10B981;
-  --loader-ball-glow: 0 0 22px rgba(16, 185, 129, 0.55);
-  --loader-step-color: #27272A;
-  --loader-step-fade: rgba(39, 39, 42, 0);
-}
-
-.loader {
-  position: relative;
-  width: 120px;
-  height: 90px;
-  margin: 0 auto;
-}
-
-.loader:before {
-  content: "";
-  position: absolute;
-  bottom: 30px;
-  left: 50px;
-  height: 30px;
-  width: 30px;
-  border-radius: 50%;
-  background: var(--loader-ball-color);
-  box-shadow: var(--loader-ball-glow);
-  animation: loading-bounce 0.5s ease-in-out infinite alternate;
-}
-
-.loader:after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 7px;
-  width: 45px;
-  border-radius: 4px;
-  box-shadow:
-    0 5px 0 var(--loader-step-color),
-    -35px 50px 0 var(--loader-step-color),
-    -70px 95px 0 var(--loader-step-color);
-  animation: loading-step 1s ease-in-out infinite;
-}
-
-@keyframes loading-bounce {
-  0% {
-    transform: scale(1, 0.7);
-  }
-  40% {
-    transform: scale(0.8, 1.2);
-  }
-  60% {
-    transform: scale(1, 1);
-  }
-  100% {
-    bottom: 140px;
-  }
-}
-
-@keyframes loading-step {
-  0% {
-    box-shadow:
-      0 10px 0 var(--loader-step-fade),
-      0 10px 0 var(--loader-step-color),
-      -35px 50px 0 var(--loader-step-color),
-      -70px 90px 0 var(--loader-step-color);
-  }
-  100% {
-    box-shadow:
-      0 10px 0 var(--loader-step-color),
-      -35px 50px 0 var(--loader-step-color),
-      -70px 90px 0 var(--loader-step-color),
-      -70px 90px 0 var(--loader-step-fade);
   }
 }

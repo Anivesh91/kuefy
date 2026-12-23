@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ticketApi } from '../../api/ticketApi';
+import { playChime as playTurnChime } from '../../utils/playChime';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
@@ -89,25 +90,9 @@ export const TicketTrackerPage = () => {
   const hasCelebratedRef = useRef(false);
 
   const playChime = useCallback(() => {
-    try {
-      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtxClass) return;
-      const audioCtx = new AudioCtxClass();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15);
-      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.8);
+    if (playTurnChime({ volume: 0.3, duration: 0.8, delay: 0.15 })) {
       setAudioFeedbackPlaying(true);
       setTimeout(() => setAudioFeedbackPlaying(false), 1200);
-    } catch (e) {
-      console.warn('Audio chime failed to play:', e);
     }
   }, []);
 

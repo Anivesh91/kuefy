@@ -7,15 +7,7 @@ import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { LiveSignalDot, BlurFade } from '../../components/ui/kuefy-primitives';
 import { useSocket } from '../../context/SocketContext';
 import { MapPin, Phone, ArrowLeft, Layers, AlertCircle } from 'lucide-react';
-
-const CATEGORY_LABELS = {
-  HOSPITAL_CLINIC: 'Hospital & Clinic',
-  SALON_BARBER: 'Salon & Barber',
-  DIAGNOSTIC_CENTER: 'Diagnostic Center',
-  REPAIR_SERVICE_CENTER: 'Repair & Service Center',
-  CONSULTATION_CENTER: 'Consultation Center',
-  OTHER: 'General Service',
-};
+import { CATEGORY_LABELS } from '../../constants/categories';
 
 export const PublicOrgPage = () => {
   const { slug } = useParams();

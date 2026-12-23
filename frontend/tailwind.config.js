@@ -8,28 +8,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Geist', '"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"Geist Mono"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-        serif: ['Geist', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-      },
-      colors: {
-        signal: {
-          emerald: '#10B981',
-          orange: '#FF5A1F',
-          amber: '#F59E0B',
-        },
-        obsidian: {
-          950: '#09090B',
-          900: '#111114',
-          800: '#18181B',
-          700: '#27272A',
-        },
-        alabaster: {
-          50: '#FFFFFF',
-          100: '#F8F9FA',
-          200: '#F1F2F4',
-          300: '#E4E4E7',
-        },
+        sans: ['Geist', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         'glass': '0 8px 32px -8px rgba(9, 9, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
@@ -41,20 +21,14 @@ export default {
       },
       animation: {
         'marquee': 'marquee 32s linear infinite',
-        'marquee-reverse': 'marquee-reverse 36s linear infinite',
         'shimmer-sweep': 'shimmer-sweep 2.8s linear infinite',
         'border-beam-spin': 'border-beam-spin 6s linear infinite',
-        'float-slow': 'float-slow 7s ease-in-out infinite',
         'pulse-ring': 'pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
       keyframes: {
         marquee: {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
-        },
-        'marquee-reverse': {
-          '0%': { transform: 'translateX(-50%)' },
-          '100%': { transform: 'translateX(0%)' },
         },
         'shimmer-sweep': {
           '0%': { transform: 'translateX(-120%) skewX(-20deg)' },
@@ -63,10 +37,6 @@ export default {
         'border-beam-spin': {
           '0%': { transform: 'rotate(0deg)' },
           '100%': { transform: 'rotate(360deg)' },
-        },
-        'float-slow': {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-8px)' },
         },
         'pulse-ring': {
           '0%': { transform: 'scale(0.95)', opacity: '0.8' },

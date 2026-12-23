@@ -6,15 +6,7 @@ import { serviceApi } from '../../api/serviceApi';
 import { Button } from '../../components/common/Button';
 import { BlurFade } from '../../components/ui/kuefy-primitives';
 import { CheckCircle2, AlertCircle, ArrowRight, ArrowLeft, Sparkles } from 'lucide-react';
-
-const CATEGORIES = [
-  { id: 'HOSPITAL_CLINIC', label: 'Hospital & Clinic' },
-  { id: 'SALON_BARBER', label: 'Salon & Barber' },
-  { id: 'DIAGNOSTIC_CENTER', label: 'Diagnostic Center' },
-  { id: 'REPAIR_SERVICE_CENTER', label: 'Repair & Service Center' },
-  { id: 'CONSULTATION_CENTER', label: 'Consultation Center' },
-  { id: 'OTHER', label: 'Other Service' },
-];
+import { CATEGORIES } from '../../constants/categories';
 
 export const OrgSetupPage = () => {
   const navigate = useNavigate();

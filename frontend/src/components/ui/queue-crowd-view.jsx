@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, Check, Sparkles, ArrowRight } from 'lucide-react';
 import { KuefyLogoMark, LiveSignalDot } from './kuefy-primitives';
+import { playChime as playTurnChime } from '../../utils/playChime';
 
 /* Unique Open Peeps (CC0) SVG assets */
 const ASSET = (id) =>
@@ -87,24 +88,10 @@ export const QueueCrowdView = ({ className = '' }) => {
 
   /* Soft Web Audio chime for manual click interaction */
   const playChime = useCallback(() => {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.006, ctx.currentTime + 0.7);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.7);
+    if (playTurnChime({ volume: 0.18, duration: 0.7, delay: 0.14 })) {
       setChimeActive(true);
       setTimeout(() => setChimeActive(false), 900);
-    } catch {}
+    }
   }, []);
 
   /* Advance queue by one FIFO slot, pulling an unused unique character */

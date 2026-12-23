@@ -7,16 +7,7 @@ import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { LiveSignalDot, BlurFade } from '../../components/ui/kuefy-primitives';
 import { useSocket } from '../../context/SocketContext';
 import { Search, MapPin, AlertCircle, Building2, Ticket } from 'lucide-react';
-
-const CATEGORIES = [
-  { id: 'ALL', label: 'All' },
-  { id: 'HOSPITAL_CLINIC', label: 'Hospital & Clinic' },
-  { id: 'SALON_BARBER', label: 'Salon & Barber' },
-  { id: 'DIAGNOSTIC_CENTER', label: 'Diagnostics' },
-  { id: 'REPAIR_SERVICE_CENTER', label: 'Repair & Service' },
-  { id: 'CONSULTATION_CENTER', label: 'Consultation' },
-  { id: 'OTHER', label: 'Other' },
-];
+import { CATEGORY_FILTER_OPTIONS as CATEGORIES } from '../../constants/categories';
 
 export const CustomerHomePage = () => {
   const { socket, isConnected, joinDirectoryRoom, leaveDirectoryRoom } = useSocket();

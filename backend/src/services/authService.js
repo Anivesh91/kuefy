@@ -199,7 +199,6 @@ const getOwnerById = async (userId) => {
 };
 
 module.exports = {
-  generateToken,
   registerOwner,
   loginOwner,
   googleAuthOwner,

@@ -3,7 +3,7 @@ const Service = require('../models/Service');
 const Ticket = require('../models/Ticket');
 const ApiError = require('../utils/apiError');
 const socketEmitter = require('../sockets/socketEmitter');
-const { getWaitingCount, clearWaitingQueue, pushWaitingTicket, resetSequence } = require('../redis/queueRedis');
+const { clearWaitingQueue, pushWaitingTicket, resetSequence } = require('../redis/queueRedis');
 
 const getPublicQueue = async (serviceId) => {
   const service = await Service.findById(serviceId).populate('organizationId', 'name slug category').lean();

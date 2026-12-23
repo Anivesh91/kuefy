@@ -40,11 +40,7 @@ export const JoinQueueModal = ({ isOpen, onClose, service }) => {
 
       if (publicToken) {
         try {
-          const saved = JSON.parse(
-            localStorage.getItem('kuefy_active_tickets') ||
-              localStorage.getItem('queueless_active_tickets') ||
-              '[]'
-          );
+          const saved = JSON.parse(localStorage.getItem('kuefy_active_tickets') || '[]');
           const filtered = saved.filter((t) => t.publicToken !== publicToken);
           filtered.unshift({
             publicToken,
@@ -56,7 +52,6 @@ export const JoinQueueModal = ({ isOpen, onClose, service }) => {
             joinedAt: data.ticket?.joinedAt || new Date().toISOString(),
           });
           localStorage.setItem('kuefy_active_tickets', JSON.stringify(filtered.slice(0, 5)));
-          localStorage.removeItem('queueless_active_tickets');
         } catch (storageErr) {
           console.warn('Storage error:', storageErr);
         }

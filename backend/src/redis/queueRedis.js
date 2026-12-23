@@ -104,22 +104,6 @@ const resetSequence = async (serviceId, initialSeq = 0) => {
   }
 };
 
-/**
- * Get current waiting queue length
- */
-const getWaitingCount = async (serviceId) => {
-  if (!isRedisReady()) return null;
-  try {
-    const client = getRedisClient();
-    const key = `queue:${serviceId}:waiting`;
-    const count = await client.llen(key);
-    return count;
-  } catch (error) {
-    console.warn(`[Redis getWaitingCount Warning] ${error.message}`);
-    return null;
-  }
-};
-
 module.exports = {
   pushWaitingTicket,
   popNextWaitingTicket,
@@ -127,5 +111,4 @@ module.exports = {
   clearWaitingQueue,
   getNextSequence,
   resetSequence,
-  getWaitingCount,
 };

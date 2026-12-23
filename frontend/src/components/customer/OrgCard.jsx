@@ -3,15 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Layers, ArrowUpRight } from 'lucide-react';
 import { Badge } from '../common/Badge';
 import { SpotlightCard } from '../ui/kuefy-primitives';
-
-const CATEGORY_LABELS = {
-  HOSPITAL_CLINIC: 'Hospital & Clinic',
-  SALON_BARBER: 'Salon & Barber',
-  DIAGNOSTIC_CENTER: 'Diagnostic Center',
-  REPAIR_SERVICE_CENTER: 'Repair Center',
-  CONSULTATION_CENTER: 'Consultation',
-  OTHER: 'General Service',
-};
+import { CATEGORY_LABELS } from '../../constants/categories';
 
 export const OrgCard = ({ organization }) => {
   const openQueues = organization.openQueuesCount || 0;

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import {
   Printer,
   Download,
@@ -9,15 +9,12 @@ import {
   QrCode,
   ExternalLink,
   Sparkles,
-  Smartphone,
-  CheckCircle2,
 } from 'lucide-react';
 
 export const QrStandeeModal = ({ isOpen, onClose, organization }) => {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [format, setFormat] = useState('standee'); // 'standee' | 'poster'
-  const printRef = useRef(null);
   const qrCanvasRef = useRef(null);
 
   if (!isOpen || !organization) return null;
@@ -298,7 +295,6 @@ export const QrStandeeModal = ({ isOpen, onClose, organization }) => {
           <div className="p-6 sm:p-8 flex justify-center bg-zinc-100 dark:bg-black/40 overflow-y-auto max-h-[62vh]">
             <div
               id="kuefy-printable-area"
-              ref={printRef}
               className={`w-full bg-white text-[#09090B] rounded-3xl border-4 border-[#09090B] p-6 sm:p-8 shadow-xl flex flex-col items-center text-center transition-all ${
                 format === 'standee' ? 'max-w-md' : 'max-w-lg py-10'
               }`}

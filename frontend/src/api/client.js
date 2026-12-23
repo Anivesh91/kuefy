@@ -12,7 +12,7 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('kuefy_token') || localStorage.getItem('queueless_token');
+    const token = localStorage.getItem('kuefy_token');
     if (token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -33,7 +33,6 @@ apiClient.interceptors.response.use(
     if (status === 401 && !url.includes('/auth/login') && !url.includes('/auth/register')) {
       try {
         localStorage.removeItem('kuefy_token');
-        localStorage.removeItem('queueless_token');
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('kuefy:unauthorized'));
 
