@@ -1,7 +1,72 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { KuefyLogoMark, LiveSignalDot } from '../ui/kuefy-primitives';
 import { ArrowUpRight, ArrowUp } from 'lucide-react';
+
+const WORDMARK_LETTERS = ['K', 'u', 'e', 'f', 'y'];
+
+const InteractiveFooterWordmark = () => {
+  const ref = useRef(null);
+  const [spot, setSpot] = useState({ x: 0, y: 0, active: false });
+
+  const handleMove = (e) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    setSpot({ x: e.clientX - rect.left, y: e.clientY - rect.top, active: true });
+  };
+
+  return (
+    <div
+      onMouseMove={handleMove}
+      onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
+      aria-hidden="true"
+      className="relative w-full overflow-hidden flex justify-center pt-2 -mb-[0.14em] select-none cursor-default"
+    >
+      {/* Base Layer: Faded Architectural Letters with Replayable Scroll Reveal */}
+      <div
+        ref={ref}
+        className="relative flex items-baseline font-bold tracking-[-0.06em] leading-[0.84] text-[24vw] sm:text-[21vw] lg:text-[250px]"
+      >
+        {WORDMARK_LETTERS.map((ch, idx) => (
+          <motion.span
+            key={ch}
+            initial={{ y: 42, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{
+              duration: 0.65,
+              delay: idx * 0.055,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="bg-gradient-to-b from-zinc-900/20 via-zinc-900/10 to-transparent dark:from-white/15 dark:via-white/5 dark:to-transparent bg-clip-text text-transparent"
+          >
+            {ch}
+          </motion.span>
+        ))}
+
+        {/* Interactive Cursor Spotlight Layer: Lights up letters in vivid emerald */}
+        <div
+          style={{
+            opacity: spot.active ? 1 : 0,
+            WebkitMaskImage: `radial-gradient(240px circle at ${spot.x}px ${spot.y}px, #000 0%, transparent 72%)`,
+            maskImage: `radial-gradient(240px circle at ${spot.x}px ${spot.y}px, #000 0%, transparent 72%)`,
+          }}
+          className="pointer-events-none absolute inset-0 flex items-baseline transition-opacity duration-300"
+        >
+          {WORDMARK_LETTERS.map((ch) => (
+            <span
+              key={`glow-${ch}`}
+              className="bg-gradient-to-b from-[#10B981] via-emerald-400/75 to-emerald-500/20 dark:from-[#34D399] dark:via-[#10B981]/75 dark:to-transparent bg-clip-text text-transparent"
+            >
+              {ch}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const Footer = () => {
   const location = useLocation();
@@ -19,6 +84,25 @@ export const Footer = () => {
 
   return (
     <footer className="relative w-full overflow-hidden border-t border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0B0B0D] mt-auto transition-colors duration-200">
+      {/* Animated Traveling Border Beam along Top Horizontal Line */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] overflow-hidden z-20">
+        <motion.div
+          animate={{ x: ['-100%', '300%'] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
+          className="h-full w-[35%] bg-gradient-to-r from-transparent via-[#10B981] to-transparent"
+          style={{
+            boxShadow: '0 0 14px 1px rgba(16, 185, 129, 0.6)',
+          }}
+        />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] overflow-hidden z-20">
+        <motion.div
+          animate={{ x: ['460%', '-100%'] }}
+          transition={{ duration: 6.5, delay: 1.5, repeat: Infinity, ease: 'linear' }}
+          className="h-full w-[22%] bg-gradient-to-r from-transparent via-[#FF5A1F]/80 to-transparent"
+        />
+      </div>
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-2">
         {/* Top Links Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-zinc-200/70 dark:border-white/[0.06]">
@@ -89,7 +173,7 @@ export const Footer = () => {
           </div>
         </div>
 
-        {/* Utility Row (SaaSFrame style copyright + theme pill + scroll top) */}
+        {/* Utility Row */}
         <div className="py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
           <span>&copy; {new Date().getFullYear()} Kuefy. Built for effortless waiting.</span>
 
@@ -105,15 +189,8 @@ export const Footer = () => {
         </div>
       </div>
 
-      {/* Oversized Faded Brand Wordmark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none w-full overflow-hidden flex justify-center leading-none -mb-[0.14em]"
-      >
-        <span className="font-bold tracking-[-0.06em] leading-[0.84] text-[24vw] sm:text-[21vw] lg:text-[240px] bg-gradient-to-b from-zinc-900/20 via-zinc-900/10 to-transparent dark:from-white/15 dark:via-white/5 dark:to-transparent bg-clip-text text-transparent">
-          Kuefy
-        </span>
-      </div>
+      {/* Interactive Oversized Brand Wordmark */}
+      <InteractiveFooterWordmark />
     </footer>
   );
 };
