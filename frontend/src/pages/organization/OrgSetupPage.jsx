@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { orgApi } from '../../api/orgApi';
 import { serviceApi } from '../../api/serviceApi';
 import { Button } from '../../components/common/Button';
+import { BlurFade } from '../../components/ui/kuefy-primitives';
 import { CheckCircle2, AlertCircle, ArrowRight, ArrowLeft, Sparkles } from 'lucide-react';
 
 const CATEGORIES = [
@@ -92,7 +93,7 @@ export const OrgSetupPage = () => {
   return (
     <div className="min-h-[calc(100vh-5rem)] py-12 px-4 sm:px-6 bg-dot-grid">
       <div className="max-w-xl mx-auto">
-        <div className="text-center mb-8">
+        <BlurFade className="text-center mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-mono font-semibold uppercase tracking-wider mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Quick Setup</span>
@@ -103,7 +104,7 @@ export const OrgSetupPage = () => {
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
             Two fast steps and your QR queue is live.
           </p>
-        </div>
+        </BlurFade>
 
         {/* Stepper */}
         <div className="flex items-center justify-center gap-3 mb-8">
@@ -134,7 +135,7 @@ export const OrgSetupPage = () => {
           ))}
         </div>
 
-        <div className="bg-white dark:bg-[#111114] rounded-3xl p-7 sm:p-9 border border-zinc-200/80 dark:border-white/[0.08] shadow-card">
+        <BlurFade delay={0.1} className="bg-white dark:bg-[#111114] rounded-3xl p-7 sm:p-9 border border-zinc-200/80 dark:border-white/[0.08] shadow-card">
           {error && (
             <div className="p-3 mb-5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -326,7 +327,7 @@ export const OrgSetupPage = () => {
               </motion.form>
             )}
           </AnimatePresence>
-        </div>
+        </BlurFade>
       </div>
     </div>
   );

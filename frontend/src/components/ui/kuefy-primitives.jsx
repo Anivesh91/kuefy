@@ -164,15 +164,22 @@ export const SpotlightCard = ({ children, className = '', spotlightColor = 'rgba
 };
 
 /* -------------------------------------------------------------------------- */
-/* BlurFade (staggered blur + lift entrance, Magic UI style)                  */
+/* BlurFade (replayable footer-style smooth slide + fade reveal on scroll)    */
 /* -------------------------------------------------------------------------- */
-export const BlurFade = ({ children, delay = 0, duration = 0.32, yOffset = 10, className = '' }) => {
+export const BlurFade = ({
+  children,
+  delay = 0,
+  duration = 0.52,
+  yOffset = 28,
+  once = false,
+  className = '',
+}) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: yOffset, filter: 'blur(4px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration, delay: Math.min(delay, 0.2), ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once, amount: 'some' }}
+      transition={{ duration, delay: Math.min(delay, 0.28), ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -299,7 +306,7 @@ export const InteractiveWaitChart = ({ compact = false }) => {
                 <motion.div
                   initial={{ height: 0 }}
                   whileInView={{ height: `${servedPct}%` }}
-                  viewport={{ once: true }}
+                  viewport={{ once: false, amount: 'some' }}
                   transition={{ duration: 0.65, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
                   className={`w-1/2 rounded-t-md transition-colors duration-200 ${
                     isActive
@@ -310,7 +317,7 @@ export const InteractiveWaitChart = ({ compact = false }) => {
                 <motion.div
                   initial={{ height: 0 }}
                   whileInView={{ height: `${waitPct}%` }}
-                  viewport={{ once: true }}
+                  viewport={{ once: false, amount: 'some' }}
                   transition={{ duration: 0.65, delay: idx * 0.04 + 0.08, ease: [0.22, 1, 0.36, 1] }}
                   className={`w-1/2 rounded-t-md transition-colors duration-200 ${
                     isActive

@@ -4,6 +4,7 @@ import { Sidebar } from '../../components/owner/Sidebar';
 import { Button } from '../../components/common/Button';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { QrStandeeModal } from '../../components/owner/QrStandeeModal';
+import { BlurFade } from '../../components/ui/kuefy-primitives';
 import { ExternalLink, Save, CheckCircle2, AlertCircle, Copy, QrCode, Sparkles } from 'lucide-react';
 
 const CATEGORIES = [
@@ -108,7 +109,7 @@ export const ProfilePage = () => {
       <Sidebar organization={organization} />
 
       <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-4xl w-full">
-        <div className="mb-8">
+        <BlurFade className="mb-8">
           <span className="text-[11px] font-mono font-semibold tracking-[0.16em] text-emerald-600 dark:text-emerald-400 uppercase">
             Brand & Settings
           </span>
@@ -118,10 +119,10 @@ export const ProfilePage = () => {
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
             Update your venue details and shareable customer queue link.
           </p>
-        </div>
+        </BlurFade>
 
         {organization?.slug && (
-          <div className="p-5 sm:p-6 bg-white dark:bg-[#111114] border border-zinc-200/80 dark:border-white/[0.08] rounded-3xl shadow-card mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <BlurFade delay={0.06} className="p-5 sm:p-6 bg-white dark:bg-[#111114] border border-zinc-200/80 dark:border-white/[0.08] rounded-3xl shadow-card mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -158,10 +159,10 @@ export const ProfilePage = () => {
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
-          </div>
+          </BlurFade>
         )}
 
-        <div className="bg-white dark:bg-[#111114] rounded-3xl p-6 sm:p-8 border border-zinc-200/80 dark:border-white/[0.08] shadow-card">
+        <BlurFade delay={0.12} className="bg-white dark:bg-[#111114] rounded-3xl p-6 sm:p-8 border border-zinc-200/80 dark:border-white/[0.08] shadow-card">
           {successMsg && (
             <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs flex items-center gap-2 mb-6">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -267,7 +268,7 @@ export const ProfilePage = () => {
               </Button>
             </div>
           </form>
-        </div>
+        </BlurFade>
       </main>
 
       <QrStandeeModal

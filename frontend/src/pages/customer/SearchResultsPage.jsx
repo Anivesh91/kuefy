@@ -110,7 +110,7 @@ export const SearchResultsPage = () => {
       </div>
 
       {/* Refine Search */}
-      <div className="bg-white dark:bg-[#111114] p-3 rounded-2xl border border-zinc-200/80 dark:border-white/[0.08] shadow-card mb-8">
+      <BlurFade delay={0.06} className="bg-white dark:bg-[#111114] p-3 rounded-2xl border border-zinc-200/80 dark:border-white/[0.08] shadow-card mb-8">
         <form onSubmit={handleSearchSubmit} className="flex gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -129,7 +129,7 @@ export const SearchResultsPage = () => {
             Search
           </button>
         </form>
-      </div>
+      </BlurFade>
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

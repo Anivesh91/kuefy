@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
@@ -13,24 +14,26 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'kuefy-google-
 
 export const App = () => {
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <BrowserRouter>
-        <ThemeProvider>
-          <AuthProvider>
-            <SocketProvider>
-              <div className="flex flex-col min-h-screen bg-[#F8F9FA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA] transition-colors duration-200">
-                <Navbar />
-                <ActiveTicketBanner />
-                <div className="flex-1">
-                  <AppRoutes />
+    <MotionConfig reducedMotion="user">
+      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+        <BrowserRouter>
+          <ThemeProvider>
+            <AuthProvider>
+              <SocketProvider>
+                <div className="flex flex-col min-h-screen bg-[#F8F9FA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA] transition-colors duration-200">
+                  <Navbar />
+                  <ActiveTicketBanner />
+                  <div className="flex-1">
+                    <AppRoutes />
+                  </div>
+                  <Footer />
                 </div>
-                <Footer />
-              </div>
-            </SocketProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </BrowserRouter>
-    </GoogleOAuthProvider>
+              </SocketProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </BrowserRouter>
+      </GoogleOAuthProvider>
+    </MotionConfig>
   );
 };
 

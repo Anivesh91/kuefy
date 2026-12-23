@@ -8,6 +8,7 @@ import { QueueControlPanel } from '../../components/owner/QueueControlPanel';
 import { WaitingCustomerList } from '../../components/owner/WaitingCustomerList';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { QrStandeeModal } from '../../components/owner/QrStandeeModal';
+import { BlurFade } from '../../components/ui/kuefy-primitives';
 import { useSocket } from '../../context/SocketContext';
 import { ArrowLeft, AlertCircle, QrCode } from 'lucide-react';
 
@@ -209,23 +210,27 @@ export const QueueConsolePage = () => {
         </div>
 
         <div className="space-y-6">
-          <QueueControlPanel
-            service={service}
-            queue={queue}
-            currentTicket={currentTicket}
-            waitingCount={waitingTickets.length}
-            onToggleQueue={handleToggleQueue}
-            onResetSequence={handleResetSequence}
-            onCallNext={handleCallNext}
-            onStartServing={handleStartServing}
-            onComplete={handleComplete}
-            onNoShow={handleNoShow}
-            actionLoading={actionLoading}
-          />
-          <WaitingCustomerList
-            waitingTickets={waitingTickets}
-            avgServiceTime={service.averageServiceTime || 10}
-          />
+          <BlurFade>
+            <QueueControlPanel
+              service={service}
+              queue={queue}
+              currentTicket={currentTicket}
+              waitingCount={waitingTickets.length}
+              onToggleQueue={handleToggleQueue}
+              onResetSequence={handleResetSequence}
+              onCallNext={handleCallNext}
+              onStartServing={handleStartServing}
+              onComplete={handleComplete}
+              onNoShow={handleNoShow}
+              actionLoading={actionLoading}
+            />
+          </BlurFade>
+          <BlurFade delay={0.1}>
+            <WaitingCustomerList
+              waitingTickets={waitingTickets}
+              avgServiceTime={service.averageServiceTime || 10}
+            />
+          </BlurFade>
         </div>
       </main>
 

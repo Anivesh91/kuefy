@@ -471,7 +471,7 @@ export const LandingPage = () => {
       {/* -------------------------------------------------------------------- */}
       {/* 3. INFINITE MARQUEE OF SUPPORTED VENUES                              */}
       {/* -------------------------------------------------------------------- */}
-      <section className="py-7 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/60 dark:bg-white/[0.015]">
+      <BlurFade className="py-7 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/60 dark:bg-white/[0.015]">
         <InfiniteMarquee
           speed="28s"
           items={VENUE_TYPES.map((v, idx) => {
@@ -487,7 +487,7 @@ export const LandingPage = () => {
             );
           })}
         />
-      </section>
+      </BlurFade>
 
       {/* -------------------------------------------------------------------- */}
       {/* 4. FEATURES BENTO GRID (SpotlightCards with subtle motion)           */}
@@ -649,7 +649,7 @@ export const LandingPage = () => {
       {/* -------------------------------------------------------------------- */}
       <section className="py-20 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/70 dark:bg-[#0C0C0F]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <BlurFade className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
               <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
                 How it flows
@@ -661,7 +661,7 @@ export const LandingPage = () => {
             <span className="md:hidden text-xs font-mono text-zinc-500 dark:text-zinc-400">
               Swipe horizontally on mobile →
             </span>
-          </div>
+          </BlurFade>
 
           <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2">
             <div className="min-w-[780px] md:min-w-full relative">
@@ -714,50 +714,52 @@ export const LandingPage = () => {
       {/* 6. HIGH-CONTRAST FINAL CTA CARD                                      */}
       {/* -------------------------------------------------------------------- */}
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <BorderBeamContainer
-          duration={9}
-          radius="rounded-[32px]"
-          innerClassName="relative overflow-hidden bg-[#09090B] text-white p-8 sm:p-14"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-dot-grid opacity-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-32 right-0 w-[520px] h-[360px] rounded-full bg-emerald-500/20 blur-3xl"
-          />
+        <BlurFade>
+          <BorderBeamContainer
+            duration={9}
+            radius="rounded-[32px]"
+            innerClassName="relative overflow-hidden bg-[#09090B] text-white p-8 sm:p-14"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-dot-grid opacity-20"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-32 right-0 w-[520px] h-[360px] rounded-full bg-emerald-500/20 blur-3xl"
+            />
 
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Ready in under 2 minutes</span>
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Ready in under 2 minutes</span>
+                </div>
+                <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06]">
+                  Turn crowded lobbies into calm, live queues.
+                </h2>
+                <p className="mt-4 text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
+                  Launch your business queue console, print your counter QR standee, and start serving customers faster today.
+                </p>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06]">
-                Turn crowded lobbies into calm, live queues.
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
-                Launch your business queue console, print your counter QR standee, and start serving customers faster today.
-              </p>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link to="/organization/register">
-                <ShimmerButton variant="emerald" className="!px-7 !py-3.5">
-                  <span>Launch Your Queue</span>
-                  <ArrowRight className="w-4 h-4" />
-                </ShimmerButton>
-              </Link>
-              <Link
-                to="/customer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
-              >
-                <span>Explore Directory</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link to="/organization/register">
+                  <ShimmerButton variant="emerald" className="!px-7 !py-3.5">
+                    <span>Launch Your Queue</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </ShimmerButton>
+                </Link>
+                <Link
+                  to="/customer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
+                >
+                  <span>Explore Directory</span>
+                </Link>
+              </div>
             </div>
-          </div>
-        </BorderBeamContainer>
+          </BorderBeamContainer>
+        </BlurFade>
       </section>
     </div>
   );

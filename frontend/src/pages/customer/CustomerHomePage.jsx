@@ -128,7 +128,7 @@ export const CustomerHomePage = () => {
       </BlurFade>
 
       {/* Search & Filters */}
-      <div className="bg-white dark:bg-[#111114] rounded-2xl p-3 sm:p-4 border border-zinc-200/80 dark:border-white/[0.08] shadow-card mb-6">
+      <BlurFade delay={0.06} className="bg-white dark:bg-[#111114] rounded-2xl p-3 sm:p-4 border border-zinc-200/80 dark:border-white/[0.08] shadow-card mb-6">
         <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div className="sm:col-span-6 relative">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -159,7 +159,7 @@ export const CustomerHomePage = () => {
             Search
           </button>
         </form>
-      </div>
+      </BlurFade>
 
       {/* Category Filter Pills with layoutId */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-8">

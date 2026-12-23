@@ -7,6 +7,7 @@ import { Modal } from '../../components/common/Modal';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
+import { BlurFade } from '../../components/ui/kuefy-primitives';
 import { Layers, PlusCircle, Edit2, Trash2, PlayCircle, AlertCircle } from 'lucide-react';
 
 export const ServicesPage = () => {
@@ -159,7 +160,7 @@ export const ServicesPage = () => {
       <Sidebar organization={organization} />
 
       <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-6xl w-full">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <BlurFade className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <span className="text-[11px] font-mono font-semibold tracking-[0.16em] text-emerald-600 dark:text-emerald-400 uppercase">
               Service Directory
@@ -177,7 +178,7 @@ export const ServicesPage = () => {
             <PlusCircle className="w-4 h-4" />
             <span>Add Service</span>
           </Button>
-        </div>
+        </BlurFade>
 
         {error && (
           <div className="p-4 mb-6 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
@@ -187,7 +188,8 @@ export const ServicesPage = () => {
         )}
 
         {services.length > 0 ? (
-          <div className="bg-white dark:bg-[#111114] rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] shadow-card overflow-hidden">
+          <BlurFade delay={0.08}>
+            <div className="bg-white dark:bg-[#111114] rounded-3xl border border-zinc-200/80 dark:border-white/[0.08] shadow-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-zinc-50/70 dark:bg-white/[0.02] text-[10px] font-mono uppercase tracking-wider text-zinc-500 border-b border-zinc-100 dark:border-white/[0.06]">
@@ -263,6 +265,7 @@ export const ServicesPage = () => {
               </table>
             </div>
           </div>
+          </BlurFade>
         ) : (
           <div className="bg-white dark:bg-[#111114] rounded-3xl p-12 text-center border border-zinc-200/80 dark:border-white/[0.08] max-w-lg mx-auto">
             <Layers className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto mb-3" />

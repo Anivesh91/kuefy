@@ -6,7 +6,7 @@ import { JoinQueueModal } from '../../components/customer/JoinQueueModal';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
-import { BorderBeamContainer, ShimmerButton, LiveSignalDot } from '../../components/ui/kuefy-primitives';
+import { BorderBeamContainer, ShimmerButton, LiveSignalDot, BlurFade } from '../../components/ui/kuefy-primitives';
 import { useSocket } from '../../context/SocketContext';
 import { ArrowLeft, ArrowRight, AlertCircle, Clock, Users, Building2 } from 'lucide-react';
 
@@ -107,12 +107,13 @@ export const ServiceQueuePage = () => {
         </Link>
       )}
 
-      <BorderBeamContainer
-        subtle={!isOpen}
-        duration={8}
-        radius="rounded-3xl"
-        innerClassName="bg-white dark:bg-[#111114] p-7 sm:p-10 shadow-card"
-      >
+      <BlurFade>
+        <BorderBeamContainer
+          subtle={!isOpen}
+          duration={8}
+          radius="rounded-3xl"
+          innerClassName="bg-white dark:bg-[#111114] p-7 sm:p-10 shadow-card"
+        >
         <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-zinc-200/70 dark:border-white/[0.08]">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
@@ -181,6 +182,7 @@ export const ServiceQueuePage = () => {
           <span>Updates automatically — no refresh needed</span>
         </div>
       </BorderBeamContainer>
+      </BlurFade>
 
       <JoinQueueModal
         isOpen={isJoinModalOpen}
