@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { animate } from 'framer-motion';
-import { KuefyLogoMark } from './kuefy-primitives';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Volume2, Check, Sparkles, ArrowRight } from 'lucide-react';
+import { KuefyLogoMark, LiveSignalDot } from './kuefy-primitives';
 
-/* Open Peeps (CC0) crowd assets from the provided 21st.dev @floodesign template */
+/* Unique Open Peeps (CC0) SVG assets */
 const ASSET = (id) =>
   `https://wbarljqnwyapytycfglm.supabase.co/storage/v1/object/public/canvas_assets/c5b084d7-d978-4942-8775-19c92226e9c1/${id}.svg`;
 
@@ -29,979 +30,507 @@ const PEEPS = [
   '25b3470e-e046-42f5-9b36-591d37e72d28',
 ].map(ASSET);
 
-/* Queue-themed real-time events for Kuefy */
-const DEFAULT_QUEUE_EVENTS = [
-  {
-    tag: 'Waiting',
-    tc: 'caution',
-    signal: 'Ticket A-42 · City Care Clinic',
-    lab: 'Dispatch · Live',
-    line: 'Calling A-42 → Counter 02',
-    rtag: 'Your Turn',
-    rc: 'route',
-    reply: 'Chimed! Heading to Counter 02',
-  },
-  {
-    tag: 'In Queue',
-    tc: 'plain',
-    signal: 'Ticket B-18 · Studio Glow Salon',
-    lab: 'Sync · Alert',
-    line: 'Chair 04 ready for B-18',
-    rtag: 'Called',
-    rc: 'orange',
-    reply: 'Right there — thanks for the alert!',
-  },
-  {
-    tag: 'Lab Test',
-    tc: 'caution',
-    signal: 'Ticket D-09 · Apex Diagnostics',
-    lab: 'Dispatch · FIFO',
-    line: 'Lab Room 1 calling D-09',
-    rtag: 'Ready',
-    rc: 'route',
-    reply: 'Walked straight in, zero lobby wait',
-  },
-  {
-    tag: 'Service',
-    tc: 'plain',
-    signal: 'Ticket C-27 · Metro Auto Desk',
-    lab: 'Alert · Chime',
-    line: 'Bay 03 open for pickup C-27',
-    rtag: 'Served',
-    rc: 'route',
-    reply: '14 min saved while grabbing coffee',
-  },
+const VENUES = [
+  { label: 'City Care Clinic', counter: 'Counter 02', avgMin: 4 },
+  { label: 'Studio Glow Salon', counter: 'Chair 04', avgMin: 6 },
+  { label: 'Apex Diagnostics', counter: 'Lab 01', avgMin: 5 },
+  { label: 'Metro Auto Desk', counter: 'Bay 03', avgMin: 7 },
 ];
 
-const CSS = `
-.qcv, .qcv * { box-sizing: border-box; }
-.qcv {
-  --qcv-ac: 16, 185, 129;
-  --qcv-col: #10B981;
-  --qcv-route-dark: #059669;
-  --qcv-panel: #FFFFFF;
-  --qcv-panel-border: rgba(9, 9, 11, 0.1);
-  --qcv-ink: #09090B;
-  --qcv-tint: rgba(16, 185, 129, 0.12);
-  --qcv-shadow: 0 18px 40px -16px rgba(9, 9, 11, 0.28), 0 2px 6px -2px rgba(9, 9, 11, 0.08);
-  position: relative;
-  width: 100%;
-  height: 410px;
-  overflow: hidden;
-  user-select: none;
-}
-.dark .qcv {
-  --qcv-panel: #18181B;
-  --qcv-panel-border: rgba(255, 255, 255, 0.14);
-  --qcv-ink: #FAFAFA;
-  --qcv-tint: rgba(16, 185, 129, 0.18);
-  --qcv-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.72), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
-}
-@media (max-width: 639px) {
-  .qcv { height: 350px; }
-}
-.qcv .qcv-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.qcv .qcv-glow i {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.2;
-  will-change: transform;
-}
-.dark .qcv .qcv-glow i { opacity: 0.14; }
-.qcv .qcv-b1 {
-  left: -12%;
-  top: 28%;
-  width: 50%;
-  height: 85%;
-  background: #86EFAC;
-  animation: qcv-d1 22s ease-in-out infinite alternate;
-}
-.qcv .qcv-b2 {
-  left: 26%;
-  top: 38%;
-  width: 48%;
-  height: 75%;
-  background: #6EE7B7;
-  animation: qcv-d2 26s ease-in-out infinite alternate;
-}
-.qcv .qcv-b3 {
-  right: -14%;
-  top: 22%;
-  width: 48%;
-  height: 86%;
-  background: #BAE6FD;
-  animation: qcv-d3 24s ease-in-out infinite alternate;
-}
-.dark .qcv .qcv-b1 { background: #10B981; }
-.dark .qcv .qcv-b2 { background: #059669; }
-.dark .qcv .qcv-b3 { background: #FF5A1F; opacity: 0.08; }
-@keyframes qcv-d1 { to { transform: translate(8%, -6%) scale(1.06); } }
-@keyframes qcv-d2 { to { transform: translate(-7%, -4%) scale(1.08); } }
-@keyframes qcv-d3 { to { transform: translate(-6%, 5%) scale(1.05); } }
+const QUEUE_SIZE = 5;
 
-.qcv .qcv-fx {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.qcv .qcv-beacon {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  top: 16px;
-  width: 56px;
-  height: 56px;
-  margin-left: -28px;
-  pointer-events: none;
-}
-@media (max-width: 639px) {
-  .qcv .qcv-beacon { top: 14px; width: 48px; height: 48px; margin-left: -24px; }
-}
-.qcv .qcv-btile {
-  width: 100%;
-  height: 100%;
-  border-radius: 18px;
-  background: #09090B;
-  display: grid;
-  place-items: center;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 0 0 6px rgba(255, 255, 255, 0.72),
-    0 0 0 7px rgba(16, 185, 129, 0.25),
-    0 18px 34px -12px rgba(16, 185, 129, 0.45);
-}
-.dark .qcv .qcv-btile {
-  background: #FAFAFA;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 0 0 6px rgba(255, 255, 255, 0.08),
-    0 0 0 7px rgba(16, 185, 129, 0.35),
-    0 18px 38px -10px rgba(16, 185, 129, 0.45);
-}
-.qcv .qcv-compose {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  top: 84px;
-  pointer-events: none;
-}
-@media (max-width: 639px) {
-  .qcv .qcv-compose { top: 72px; }
-}
-.qcv .qcv-cen {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 24px);
-}
-.qcv .qcv-cbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 12px 0 5px;
-  border-radius: 999px;
-  background: var(--qcv-panel);
-  border: 1px solid var(--qcv-panel-border);
-  box-shadow: var(--qcv-shadow);
-  color: var(--qcv-ink);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  transform: scale(0);
-  transform-origin: 50% 0;
-}
-.qcv .qcv-cbox .qcv-lab {
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--qcv-tint);
-  color: var(--qcv-route-dark);
-  font: 600 10.5px/20px "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
-}
-.dark .qcv .qcv-cbox .qcv-lab { color: #34D399; }
-.qcv .qcv-caret {
-  width: 1.5px;
-  height: 13px;
-  margin-left: -5px;
-  background: var(--qcv-col);
-  animation: qcv-blink 1s steps(1) infinite;
-}
-@keyframes qcv-blink { 50% { opacity: 0; } }
-
-.qcv .qcv-crowd {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  top: 118px;
-  height: 292px;
-  pointer-events: none;
-}
-@media (max-width: 639px) {
-  .qcv .qcv-crowd { top: 102px; height: 248px; }
-}
-.qcv .qcv-pw { position: absolute; left: 0; }
-.qcv .qcv-pe {
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-  transform-origin: 50% 88%;
-}
-.qcv .qcv-hp { position: relative; width: 100%; height: 100%; }
-.qcv .qcv-pw img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: filter 0.45s ease, opacity 0.45s ease, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.qcv .qcv-ok {
-  position: absolute;
-  left: 63%;
-  top: 8%;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--qcv-col);
-  box-shadow: 0 0 0 2.5px #FFFFFF, 0 6px 14px -4px rgba(16, 185, 129, 0.7);
-  display: grid;
-  place-items: center;
-  transform: scale(0);
-  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
-}
-.dark .qcv .qcv-ok {
-  box-shadow: 0 0 0 2.5px #09090B, 0 6px 16px -3px rgba(16, 185, 129, 0.8);
-}
-.qcv .qcv-ok svg { width: 13px; height: 13px; }
-.qcv .qcv-pw.done .qcv-ok { transform: scale(1); }
-
-.qcv .qcv-tip {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  will-change: transform;
-}
-.qcv .qcv-tip .qcv-cen { top: auto; bottom: 0; }
-.qcv .qcv-tbox {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px 0 7px;
-  border-radius: 12px;
-  background: var(--qcv-panel);
-  border: 1px solid var(--qcv-panel-border);
-  box-shadow: var(--qcv-shadow);
-  color: var(--qcv-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: scale(0);
-  transform-origin: 50% 100%;
-}
-.qcv .qcv-tbox::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
-  background: var(--qcv-panel);
-  border-right: 1px solid var(--qcv-panel-border);
-  border-bottom: 1px solid var(--qcv-panel-border);
-  transform: rotate(45deg);
-}
-.qcv .qcv-tbox.reply { font-weight: 500; }
-.qcv .qcv-tg {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 6px;
-  font: 600 10.5px/1 "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.qcv .qcv-tg.caution { color: #92400E; background: #FEF3C7; }
-.qcv .qcv-tg.route { color: #065F46; background: #D1FAE5; }
-.qcv .qcv-tg.orange { color: #9A3412; background: #FFEDD5; }
-.qcv .qcv-tg.plain { color: #3F3F46; background: #F4F4F5; }
-.dark .qcv .qcv-tg.caution { color: #FCD34D; background: rgba(245, 158, 11, 0.16); }
-.dark .qcv .qcv-tg.route { color: #34D399; background: rgba(16, 185, 129, 0.18); }
-.dark .qcv .qcv-tg.orange { color: #FB923C; background: rgba(255, 90, 31, 0.18); }
-.dark .qcv .qcv-tg.plain { color: #D4D4D8; background: rgba(255, 255, 255, 0.1); }
-
-@media (max-width: 639px) {
-  .qcv .qcv-tbox {
-    height: 32px;
-    padding: 0 10px 0 6px;
-    font-size: 11px;
-    gap: 5px;
-    max-width: calc(100vw - 24px);
+/* Create initial ordered FIFO queue with guaranteed unique characters */
+const buildInitialQueue = () => {
+  const pool = [...PEEPS];
+  // Shuffle cleanly once so initial cast looks varied yet never duplicates
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = (i * 7 + 3) % (i + 1);
+    [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  .qcv .qcv-tg {
-    height: 19px;
-    padding: 0 5px;
-    font-size: 9.5px;
+  const active = [];
+  for (let i = 0; i < QUEUE_SIZE; i++) {
+    active.push({
+      id: 40 + i,
+      ticket: `A-${40 + i}`,
+      peepUrl: pool[i],
+      venue: VENUES[i % VENUES.length],
+    });
   }
-}
+  // Background ambient silhouettes strictly drawn from unused PEEPS (zero duplicates!)
+  const bg = pool.slice(QUEUE_SIZE, QUEUE_SIZE + 6).map((url, idx) => ({
+    url,
+    leftPct: 6 + idx * 14 + (idx % 2) * 3,
+    scale: 0.72 + (idx % 3) * 0.08,
+    delay: idx * 0.4,
+  }));
+  return { active, bg, pool, nextCursor: QUEUE_SIZE, nextNum: 40 + QUEUE_SIZE };
+};
 
-@media (prefers-reduced-motion: reduce) {
-  .qcv * { animation: none !important; transition: none !important; }
-}
-`;
+export const QueueCrowdView = ({ className = '' }) => {
+  const containerRef = useRef(null);
+  const deckRef = useRef(null);
+  if (!deckRef.current) {
+    deckRef.current = buildInitialQueue();
+  }
 
-export const QueueCrowdView = ({ data = DEFAULT_QUEUE_EVENTS, className = '' }) => {
-  const ref = useRef(null);
+  const [queue, setQueue] = useState(deckRef.current.active);
+  const [phase, setPhase] = useState('calling'); // 'waiting' | 'calling' | 'served'
+  const [servedCount, setServedCount] = useState(14);
+  const [pulseKey, setPulseKey] = useState(0);
+  const [hoveredId, setHoveredId] = useState(null);
+  const [inView, setInView] = useState(true);
+  const [parallaxX, setParallaxX] = useState(0);
+  const [chimeActive, setChimeActive] = useState(false);
 
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return undefined;
+  const bgPeeps = deckRef.current.bg;
+  const frontGuest = queue[0];
 
-    const $ = (s) => root.querySelector(s);
-    const frozen = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const A = frozen ? null : animate;
+  /* Soft Web Audio chime for manual click interaction */
+  const playChime = useCallback(() => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.006, ctx.currentTime + 0.7);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.7);
+      setChimeActive(true);
+      setTimeout(() => setChimeActive(false), 900);
+    } catch {}
+  }, []);
 
-    let seed = frozen ? 11 : (Math.random() * 1e9) | 0;
-    const rnd = () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-
-    const fx = $('.qcv-fx');
-    const g = fx.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    let W = root.clientWidth;
-    let H = root.clientHeight;
-    let isMobile = W < 640;
-    let BY = isMobile ? 38 : 44;
-    let TOP = isMobile ? 102 : 118;
-    let BH = H - TOP;
-    let isDark = document.documentElement.classList.contains('dark');
-
-    const size = () => {
-      W = root.clientWidth || 1200;
-      H = root.clientHeight || 410;
-      isMobile = W < 640;
-      BY = isMobile ? 38 : 44;
-      TOP = isMobile ? 102 : 118;
-      BH = H - TOP;
-      fx.width = W * dpr;
-      fx.height = H * dpr;
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    size();
-    const ro = new ResizeObserver(size);
-    ro.observe(root);
-
-    const AC = '16, 185, 129';
-    const COL = '#10B981';
-    const al = (o) => `rgba(${AC},${o})`;
-
-    const crowd = $('.qcv-crowd');
-    const P = [];
-    crowd.innerHTML = '';
-
-    const fadeFilter = (p) => {
-      const blur = Math.max(0, (72 - p.t) * 0.045).toFixed(2);
-      if (isDark) {
-        const c = (0.4 + 0.34 * p.depth).toFixed(2);
-        const b = (0.68 + 0.34 * p.depth).toFixed(2);
-        return `invert(0.95) blur(${blur}px) contrast(${c}) brightness(${b})`;
-      }
-      const c = (0.36 + 0.34 * p.depth).toFixed(2);
-      const b = (1 / (0.68 + 0.15 * p.depth)).toFixed(2);
-      return `blur(${blur}px) contrast(${c}) brightness(${b})`;
-    };
-
-    const activeFilter = (glowOpacity) =>
-      isDark
-        ? `invert(0.96) drop-shadow(0 0 14px ${al(glowOpacity)})`
-        : `drop-shadow(0 0 14px ${al(glowOpacity)})`;
-
-    const applyFilter = (p) => {
-      if (p.state === 'locked') {
-        p.img.style.filter = isDark ? 'invert(0.96)' : 'none';
-        p.img.style.opacity = '1';
-      } else if (p.state === 'read' || p.reached) {
-        p.img.style.filter = activeFilter(p.state === 'read' ? 0.68 : 0.45);
-        p.img.style.opacity = '1';
-      } else {
-        p.img.style.filter = fadeFilter(p);
-        p.img.style.opacity = isDark ? (0.46 + 0.46 * p.depth).toFixed(2) : '1';
-      }
-    };
-
-    const place = (p, anywhere) => {
-      const scale = isMobile ? 0.68 : 1;
-      p.t = 28 + rnd() * 58;
-      p.depth = (p.t - 28) / 58;
-      p.w = (122 + (p.t - 28) * 2.05) * scale;
-      p.h = p.w * 1.35;
-      p.dir = rnd() < 0.5 ? 1 : -1;
-      p.speed = 104 / (13 + rnd() * 26);
-      p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
-      p.v = 1;
-      p.state = 'walk';
-      p.reached = false;
-      p.ph = rnd() * 6.283;
-      p.f = 1.45 + p.speed * 0.22;
-      p.bob = 0;
-      p.px = (p.x / 100) * W;
-      p.el.className = 'qcv-pw';
-      p.el.style.cssText = `top:${p.t.toFixed(2)}%;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
-      p.img.src = PEEPS[(rnd() * PEEPS.length) | 0];
-      p.img.style.transform = `scaleX(${p.dir})`;
-      applyFilter(p);
-    };
-
-    const peepCount = isMobile ? 22 : 40;
-    for (let i = 0; i < peepCount; i++) {
-      const el = document.createElement('div');
-      const pe = document.createElement('div');
-      pe.className = 'qcv-pe';
-      const hp = document.createElement('div');
-      hp.className = 'qcv-hp';
-      const img = document.createElement('img');
-      img.alt = '';
-      img.draggable = false;
-      img.decoding = 'async';
-      const ok = document.createElement('i');
-      ok.className = 'qcv-ok';
-      ok.innerHTML =
-        '<svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      hp.appendChild(img);
-      hp.appendChild(ok);
-      pe.appendChild(hp);
-      el.appendChild(pe);
-      crowd.appendChild(el);
-      const p = { el, pe, hp, img };
-      place(p, true);
-      P.push(p);
-    }
-
-    // Re-apply theme filters instantaneously when user toggles Dark/Light mode
-    const themeObserver = new MutationObserver(() => {
-      isDark = document.documentElement.classList.contains('dark');
-      for (const p of P) applyFilter(p);
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    const head = (p) => [p.px, TOP + (BH * p.t) / 100 - p.h / 2 + p.h * 0.29 + p.bob];
-
-    // Safe DOM tooltip builder (zero HTML injection risk)
-    const setBubbleContent = (box, isReply, tagClass, tagText, bodyText) => {
-      box.className = isReply ? 'qcv-tbox reply' : 'qcv-tbox';
-      box.textContent = '';
-      const span = document.createElement('span');
-      span.className = `qcv-tg ${tagClass}`;
-      span.textContent = tagText;
-      box.appendChild(span);
-      box.appendChild(document.createTextNode(isReply ? `“${bodyText}”` : bodyText));
-    };
-
-    const maxConcurrent = isMobile ? 1 : 3;
-    const S = Array.from({ length: maxConcurrent }, () => {
-      const tip = document.createElement('div');
-      tip.className = 'qcv-tip';
-      const cen = document.createElement('div');
-      cen.className = 'qcv-cen';
-      const box = document.createElement('div');
-      box.className = 'qcv-tbox';
-      cen.appendChild(box);
-      tip.appendChild(cen);
-      root.appendChild(tip);
-      return { tip, box, p: null, hx: 0, ty: 0, ly: 0 };
-    });
-
-    const btile = $('.qcv-btile');
-    const cbox = $('.qcv-cbox');
-    const clab = $('.qcv-cbox .qcv-lab');
-    const ctxt = $('.qcv-cbox .txt');
-    let comp = null;
-
-    const pop = (el, on) => {
-      if (A) {
-        A(
-          el,
-          { scale: on ? [0, 1] : [1, 0], opacity: on ? [0, 1] : [1, 0] },
-          on ? { type: 'spring', stiffness: 420, damping: 22 } : { duration: 0.2 }
-        );
-      } else {
-        el.style.transform = `scale(${on ? 1 : 0})`;
-        el.style.opacity = on ? '1' : '0';
-      }
-    };
-
-    const flip = (s) => {
-      const d = s.d;
-      if (A) {
-        A(s.box, { rotateX: [0, 90] }, { duration: 0.14, ease: 'easeIn' }).then(() => {
-          setBubbleContent(s.box, true, d.rc, d.rtag, d.reply);
-          A(s.box, { rotateX: [-90, 0] }, { type: 'spring', stiffness: 480, damping: 20 });
-        });
-      } else {
-        setBubbleContent(s.box, true, d.rc, d.rtag, d.reply);
-      }
-    };
-
-    const hop = (p) => {
-      if (A) {
-        A(p.hp, { y: [0, -24, 0], scale: [1, 1.06, 1] }, { duration: 0.58, ease: [0.3, 0, 0.3, 1] });
-      }
-    };
-
-    const bump = (k) => {
-      if (A) {
-        A(btile, { scale: [1, k, 1] }, { duration: 0.42, ease: [0.3, 0, 0.2, 1] });
-      }
-    };
-
-    let side = 1;
-    let di = 0;
-    let nextAt = 0.5;
-
-    const pick = () => {
-      const act = S.filter((s) => s.p).map((s) => s.p.px);
-      const cx = W / 2;
-      const minEdge = isMobile ? 0.18 : 0.13;
-      const ok = (p) => {
-        if (p.state !== 'walk' || p.reached || p.t < 44) return false;
-        const f = p.px + ((p.dir * p.speed) / 100) * W * 2.2;
-        return (
-          p.px > W * minEdge &&
-          p.px < W * (1 - minEdge) &&
-          f > W * 0.08 &&
-          f < W * 0.92 &&
-          (isMobile || Math.abs(p.px - cx) > 100) &&
-          act.every((a) => Math.abs(a - p.px) > 360)
-        );
-      };
-      let c = P.filter(ok);
-      if (!isMobile) {
-        const pref = c.filter((p) => (p.px - cx) * side > 0);
-        if (pref.length) c = pref;
-      }
-      if (!c.length) return null;
-      side = -side;
-      return c[(rnd() * c.length) | 0];
-    };
-
-    const start = (now) => {
-      const s = S.find((item) => !item.p);
-      if (!s) {
-        nextAt = now + 0.2;
-        return;
-      }
-      const p = pick();
-      if (!p) {
-        nextAt = now + 0.3;
-        return;
-      }
-      s.p = p;
-      s.d = data[di++ % data.length];
-      s.t0 = now;
-      s.st = 0;
-      s.ly = 0;
-      nextAt = now + (isMobile ? 2.8 : 2.3);
-      p.state = 'locked';
-      p.el.style.zIndex = 200;
-      p.img.style.transform = `scaleX(${p.dir}) scale(1.07)`;
-      applyFilter(p);
-    };
-
-    const drawTicketIcon = (x, y, rot, sc) => {
-      g.save();
-      g.translate(x, y);
-      g.rotate(rot);
-      g.scale(sc, sc);
-      g.globalAlpha = 1;
-      g.setLineDash([]);
-      g.shadowColor = al(0.6);
-      g.shadowBlur = 16;
-      g.fillStyle = isDark ? '#111114' : '#FFFFFF';
-      g.strokeStyle = COL;
-      g.lineWidth = 2;
-      g.lineJoin = 'round';
-      g.beginPath();
-      g.roundRect(-15, -10.5, 30, 21, 5);
-      g.fill();
-      g.shadowBlur = 0;
-      g.stroke();
-      // Ticket notch dots
-      g.fillStyle = COL;
-      g.beginPath();
-      g.arc(-6, 0, 2.2, 0, 6.2832);
-      g.fill();
-      g.beginPath();
-      g.moveTo(0, -3.5);
-      g.lineTo(8, -3.5);
-      g.moveTo(0, 0);
-      g.lineTo(6, 0);
-      g.moveTo(0, 3.5);
-      g.lineTo(8, 3.5);
-      g.lineWidth = 1.6;
-      g.stroke();
-      g.restore();
-    };
-
-    const drawReach = (s, a, now, hx, hy) => {
-      const p = s.p;
-      const P0 = [W / 2, BY];
-      const P1 = [(P0[0] + hx) / 2, Math.min(BY, hy) - (22 + Math.abs(hx - P0[0]) * 0.06)];
-      const B = (u) => {
-        const v = 1 - u;
-        return [
-          v * v * P0[0] + 2 * v * u * P1[0] + u * u * hx,
-          v * v * P0[1] + 2 * v * u * P1[1] + u * u * hy,
-        ];
-      };
-      const seg = (u0, u1, n) => {
-        g.beginPath();
-        for (let i = 0; i <= n; i++) {
-          const q = B(u0 + ((u1 - u0) * i) / n);
-          if (i) g.lineTo(q[0], q[1]);
-          else g.moveTo(q[0], q[1]);
-        }
-        g.stroke();
-      };
-
-      g.strokeStyle = COL;
-      g.lineCap = 'round';
-
-      if (a < 3.75) {
-        const R = p.w * 0.27;
-        const k = Math.min(1, a / 0.5);
-        const e = 1 - Math.pow(1 - k, 3);
-        g.save();
-        g.translate(hx, hy);
-        g.rotate(now * 1.2);
-        g.globalAlpha = 0.9 * k;
-        g.lineWidth = 2;
-        g.setLineDash([R * 0.5, R * 0.285]);
-        g.beginPath();
-        g.arc(0, 0, R * (2.1 - 1.1 * e), 0, 6.2832);
-        g.stroke();
-        g.restore();
-      }
-
-      if (a < 6.2) {
-        g.save();
-        g.lineWidth = 1.3;
-        if (a < 3.75) {
-          g.globalAlpha = 0.55;
-          g.setLineDash([3, 6]);
-          g.lineDashOffset = -now * 24;
-          seg(0, Math.min(1, a / 0.6), 28);
-        } else {
-          g.globalAlpha = 0.35 * Math.min(1, (6.2 - a) / 0.4);
-          seg(0, 1, 28);
-        }
-        g.restore();
-      }
-
-      if (a >= 2.9 && a < 3.75) {
-        const u = ease((a - 2.9) / 0.85);
-        g.save();
-        g.shadowColor = al(0.8);
-        g.shadowBlur = 14;
-        for (let i = 0; i < 14; i++) {
-          const u1 = u - (0.46 * i) / 14;
-          const u0 = u - (0.46 * (i + 1)) / 14;
-          if (u1 <= 0) break;
-          const f = 1 - i / 14;
-          g.globalAlpha = f * 0.22;
-          g.lineWidth = 15 * f;
-          seg(Math.max(0, u0), u1, 3);
-          g.globalAlpha = f * 0.95;
-          g.lineWidth = 5 * f + 1;
-          seg(Math.max(0, u0), u1, 3);
-        }
-        g.restore();
-        const q = B(u);
-        const q2 = B(Math.min(1, u + 0.02));
-        const dx = q2[0] - q[0];
-        drawTicketIcon(
-          q[0],
-          q[1],
-          Math.atan2(q2[1] - q[1], Math.abs(dx) || 1e-6) * (dx >= 0 ? 1 : -1) * 0.55,
-          Math.min(1, (a - 2.9) / 0.15)
-        );
-      }
-
-      if (a >= 3.75 && a < 4.4) {
-        const k = (a - 3.75) / 0.65;
-        const e = 1 - Math.pow(1 - k, 3);
-        g.save();
-        g.globalAlpha = 1 - k;
-        g.lineWidth = 2.4;
-        g.beginPath();
-        g.arc(hx, hy, p.w * 0.2 + e * p.w * 0.3, 0, 6.2832);
-        g.stroke();
-        g.lineWidth = 2;
-        for (let i = 0; i < 10; i++) {
-          const an = (i / 10) * 6.2832 + s.t0;
-          const r0 = p.w * 0.3 + e * p.w * 0.22;
-          const r1 = r0 + 11 * (1 - k);
-          g.beginPath();
-          g.moveTo(hx + Math.cos(an) * r0, hy + Math.sin(an) * r0);
-          g.lineTo(hx + Math.cos(an) * r1, hy + Math.sin(an) * r1);
-          g.stroke();
-        }
-        g.restore();
-      }
-
-      if (a >= 5.3 && a < 6) {
-        const u = 1 - ease((a - 5.3) / 0.7);
-        g.save();
-        for (let i = 0; i < 8; i++) {
-          const u0 = u + (0.22 * i) / 8;
-          const u1 = u + (0.22 * (i + 1)) / 8;
-          if (u0 >= 1) break;
-          g.globalAlpha = (1 - i / 8) * 0.7;
-          g.lineWidth = 3 * (1 - i / 10);
-          seg(u0, Math.min(1, u1), 3);
-        }
-        const q = B(u);
-        g.globalAlpha = 1;
-        g.shadowColor = al(0.8);
-        g.shadowBlur = 12;
-        g.fillStyle = COL;
-        g.beginPath();
-        g.arc(q[0], q[1], 6, 0, 6.2832);
-        g.fill();
-        g.shadowBlur = 0;
-        g.fillStyle = '#FFFFFF';
-        g.beginPath();
-        g.arc(q[0], q[1], 2.4, 0, 6.2832);
-        g.fill();
-        g.restore();
-      }
-    };
-
-    let mx = 0;
-    let tmx = 0;
-    const onMove = (e) => {
-      const rect = root.getBoundingClientRect();
-      if (!rect.width) return;
-      tmx = (e.clientX - rect.left) / rect.width - 0.5;
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-
-    const tick = (now, dt, draw) => {
-      mx += (tmx - mx) * Math.min(1, dt * 4);
-      for (const p of P) {
-        const tv = p.state === 'walk' ? 1 : p.state === 'locked' ? 0.45 : 0;
-        p.v += (tv - p.v) * Math.min(1, dt * 5);
-        p.x += p.dir * p.speed * p.v * dt;
-        if ((p.x > 111 || p.x < -11) && p.state === 'walk') place(p, false);
-        const s = Math.sin(now * Math.PI * p.f + p.ph);
-        p.bob = -Math.abs(s) * (1.4 + 2.3 * p.depth) * p.v;
-        p.px = (p.x / 100) * W - mx * p.depth * W * 0.02;
-        if (draw) {
-          p.pe.style.transform = `translate3d(${(p.px - p.w / 2).toFixed(1)}px,${(
-            -p.h / 2 +
-            p.bob
-          ).toFixed(1)}px,0) rotate(${(s * 0.7 * p.v).toFixed(2)}deg)`;
-        }
-      }
-
-      if (now >= nextAt) start(now);
-      if (draw) g.clearRect(0, 0, W, H);
-
-      for (const s of S) {
-        if (!s.p) continue;
-        const a = now - s.t0;
-        const p = s.p;
-        const d = s.d;
-
-        if (s.st < 1 && a >= 0.85) {
-          s.st = 1;
-          setBubbleContent(s.box, false, d.tc, d.tag, d.signal);
-          pop(s.box, true);
-        }
-        if (s.st < 2 && a >= 1.75) {
-          s.st = 2;
-          comp = { d, t0: now, n: -1 };
-          clab.textContent = d.lab;
-          ctxt.textContent = '';
-          pop(cbox, true);
-        }
-        if (s.st < 3 && a >= 2.9) {
-          s.st = 3;
-          if (comp && comp.d === d) {
-            pop(cbox, false);
-            comp = null;
-          }
-          bump(1.14);
-        }
-        if (s.st < 4 && a >= 3.75) {
-          s.st = 4;
-          p.state = 'read';
-          p.reached = true;
-          applyFilter(p);
-          hop(p);
-        }
-        if (s.st < 5 && a >= 4.45) {
-          s.st = 5;
-          flip(s);
-        }
-        if (s.st < 6 && a >= 6) {
-          s.st = 6;
-          bump(1.08);
-          p.el.classList.add('done');
-        }
-        if (s.st < 7 && a >= 6.7) {
-          s.st = 7;
-          pop(s.box, false);
-          p.state = 'walk';
-          p.el.style.zIndex = p.t | 0;
-          p.img.style.transform = `scaleX(${p.dir})`;
-          applyFilter(p);
-        }
-        if (a >= 7.1) {
-          s.p = null;
-          continue;
-        }
-        if (draw) {
-          const [hx, hy] = head(p);
-          s.hx = hx;
-          s.ty = Math.max(46, hy - p.h * 0.2 - 14);
-          let lift = 0;
-          for (const o of S) {
-            if (o !== s && o.p && o.t0 < s.t0 && Math.abs(o.hx - hx) < 320 && Math.abs(o.ty - s.ty) < 46) {
-              lift = -44;
-            }
-          }
-          s.ly += (lift - s.ly) * Math.min(1, dt * 8);
-          const clampedX = Math.max(130, Math.min(W - 130, hx));
-          s.tip.style.transform = `translate(${(isMobile ? clampedX : hx).toFixed(1)}px,${(
-            s.ty + s.ly
-          ).toFixed(1)}px)`;
-          drawReach(s, a, now, hx, hy);
-        }
-      }
-
-      if (comp) {
-        const L = comp.d.line;
-        const n = Math.ceil(Math.min(1, (now - comp.t0) / 0.8) * L.length);
-        if (n !== comp.n) {
-          comp.n = n;
-          ctxt.textContent = L.slice(0, n);
-        }
-      }
-    };
-
-    let raf = 0;
-    let inView = true;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(root);
-
-    if (frozen) {
-      let i = 0;
-      for (; i < 1500; i++) {
-        tick(i / 60, 1 / 60, false);
-        if (
-          i > 360 &&
-          S.some((s) => s.p && i / 60 - s.t0 > 3.3 && i / 60 - s.t0 < 3.45)
-        ) {
+  /* Advance queue by one FIFO slot, pulling an unused unique character */
+  const advanceQueue = useCallback(() => {
+    setQueue((prev) => {
+      const used = new Set([
+        ...prev.slice(1).map((g) => g.peepUrl),
+        ...deckRef.current.bg.map((b) => b.url),
+      ]);
+      const pool = deckRef.current.pool;
+      let cursor = deckRef.current.nextCursor;
+      let pickedUrl = pool[cursor % pool.length];
+      for (let attempts = 0; attempts < pool.length; attempts++) {
+        const candidate = pool[(cursor + attempts) % pool.length];
+        if (!used.has(candidate)) {
+          pickedUrl = candidate;
+          cursor = cursor + attempts + 1;
           break;
         }
       }
-      tick(i / 60, 0, true);
-    } else {
-      animate(btile, { scale: [0, 1] }, { type: 'spring', stiffness: 300, damping: 16, delay: 0.25 });
-      animate(crowd, { opacity: [0, 1] }, { duration: 0.8 });
-
-      let last = performance.now();
-      let now = 0;
-      const loop = (ms) => {
-        const dt = Math.min(0.15, Math.max(0, (ms - last) / 1000));
-        last = ms;
-        if (inView) {
-          now += dt;
-          tick(now, dt, true);
-        }
-        raf = requestAnimationFrame(loop);
+      deckRef.current.nextCursor = cursor;
+      const num = deckRef.current.nextNum++;
+      const nextGuest = {
+        id: num,
+        ticket: `A-${num}`,
+        peepUrl: pickedUrl,
+        venue: VENUES[num % VENUES.length],
       };
-      raf = requestAnimationFrame(loop);
-    }
+      return [...prev.slice(1), nextGuest];
+    });
+    setServedCount((c) => c + 1);
+    setPhase('waiting');
+  }, []);
 
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      themeObserver.disconnect();
-      window.removeEventListener('pointermove', onMove);
-      S.forEach((s) => s.tip.remove());
-      crowd.innerHTML = '';
-    };
-  }, [data]);
+  /* Trigger manual call next from the live counter button */
+  const handleManualCallNext = () => {
+    playChime();
+    setPulseKey((k) => k + 1);
+    if (phase === 'waiting') {
+      setPhase('calling');
+    } else if (phase === 'calling') {
+      setPhase('served');
+      setTimeout(advanceQueue, 700);
+    } else {
+      advanceQueue();
+    }
+  };
+
+  /* Observe visibility to pause animation cleanly offscreen */
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.08 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  /* Autonomous calm FIFO cycle */
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !inView) return undefined;
+
+    let timer;
+    if (phase === 'waiting') {
+      timer = setTimeout(() => {
+        setPhase('calling');
+        setPulseKey((k) => k + 1);
+      }, 1500);
+    } else if (phase === 'calling') {
+      timer = setTimeout(() => {
+        setPhase('served');
+      }, 2200);
+    } else if (phase === 'served') {
+      timer = setTimeout(() => {
+        advanceQueue();
+      }, 950);
+    }
+    return () => clearTimeout(timer);
+  }, [phase, inView, advanceQueue]);
+
+  const handlePointerMove = (e) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect || !rect.width) return;
+    const norm = (e.clientX - rect.left) / rect.width - 0.5;
+    setParallaxX(norm * 20);
+  };
+
+  /* Responsive horizontal slot positions inside the dedicated lane left of the Counter */
+  const slotRightPct = (idx) => {
+    const offsets = [2, 23, 44, 65, 86];
+    return `${offsets[idx] ?? 86}%`;
+  };
 
   return (
-    <div ref={ref} className={`qcv ${className}`} aria-hidden="true">
-      <style>{CSS}</style>
+    <div
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setParallaxX(0)}
+      className={`relative w-full h-[360px] sm:h-[400px] overflow-hidden select-none bg-[#F8F9FA] dark:bg-[#09090B] transition-colors duration-200 ${className}`}
+    >
+      {/* Ambient architectural dot-grid + soft emerald/orange aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-dot-grid opacity-60 [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%,black_100%)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ scale: [1, 1.07, 1], opacity: [0.16, 0.24, 0.16] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute right-[8%] bottom-[-60px] w-[420px] h-[320px] rounded-full bg-emerald-500/25 blur-[90px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[10%] bottom-[-80px] w-[360px] h-[240px] rounded-full bg-zinc-400/15 dark:bg-emerald-400/[0.06] blur-[90px]"
+      />
 
-      {/* Soft ambient pastel glow behind crowd */}
-      <div className="qcv-glow">
-        <i className="qcv-b1" />
-        <i className="qcv-b2" />
-        <i className="qcv-b3" />
+      {/* Side & top blend gradients */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 z-20 bg-gradient-to-b from-[#F8F9FA] dark:from-[#09090B] to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 z-20 bg-gradient-to-r from-[#F8F9FA] dark:from-[#09090B] to-transparent"
+      />
+
+      {/* Top Right Call Next Trigger */}
+      <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 flex items-center justify-end">
+        <button
+          type="button"
+          onClick={handleManualCallNext}
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#09090B] hover:bg-[#18181B] dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-[#09090B] text-[11px] font-semibold shadow-sm transition-all cursor-pointer active:scale-95"
+          title="Call next person in live queue preview"
+        >
+          <Volume2 className={`w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 ${chimeActive ? 'animate-bounce' : ''}`} />
+          <span>Call Next</span>
+          <ArrowRight className="w-3 h-3" />
+        </button>
       </div>
 
-      {/* Gentle top/bottom/edge blend masks into Kuefy canvas */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 z-[1] bg-gradient-to-b from-[#F8F9FA] dark:from-[#09090B] to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-[6] bg-gradient-to-t from-[#F8F9FA] dark:from-[#09090B] via-[#F8F9FA]/55 dark:via-[#09090B]/55 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 z-[6] bg-gradient-to-r from-[#F8F9FA] dark:from-[#09090B] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 z-[6] bg-gradient-to-l from-[#F8F9FA] dark:from-[#09090B] to-transparent" />
+      {/* Layer 1: Subtle Atmospheric Background Silhouettes (strictly floor-grounded, zero duplicates!) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[260px] hidden sm:block overflow-hidden z-[1]"
+        style={{
+          transform: `translate3d(${-parallaxX * 0.45}px, 0, 0)`,
+          transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
+        {bgPeeps.map((bg, i) => (
+          <motion.img
+            key={bg.url}
+            src={bg.url}
+            alt=""
+            draggable={false}
+            animate={{ y: [0, -3, 0] }}
+            transition={{ duration: 4.5 + (i % 3), repeat: Infinity, ease: 'easeInOut', delay: bg.delay }}
+            style={{
+              left: `${bg.leftPct}%`,
+              height: `${Math.round(170 * bg.scale)}px`,
+            }}
+            className="absolute bottom-0 w-auto object-contain object-bottom opacity-[0.14] dark:opacity-[0.16] blur-[1.6px] grayscale dark:invert"
+          />
+        ))}
+      </div>
 
-      {/* Crowd & live ticket dispatch canvas */}
-      <div className="qcv-crowd" />
-      <canvas className="qcv-fx" />
+      {/* Layer 2: Floor Rail & Slot Markers */}
+      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-zinc-200 dark:bg-white/10 z-20" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 max-w-7xl mx-auto z-10"
+      >
+        <div className="h-[34px] w-full bg-gradient-to-t from-zinc-200/45 dark:from-white/[0.04] to-transparent" />
+      </div>
 
-      {/* Centered Kuefy Beacon */}
-      <div className="qcv-beacon">
-        <div className="qcv-btile">
-          <KuefyLogoMark size="md" className="!bg-transparent !shadow-none" />
+      {/* Layer 3: Expanding Sonar Chime Wave from Counter */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[120px] sm:bottom-[135px] right-[90px] sm:right-[150px] z-[5]"
+      >
+        <AnimatePresence>
+          {(phase === 'calling' || chimeActive) && (
+            <React.Fragment key={pulseKey}>
+              {[0, 0.25].map((delay) => (
+                <motion.span
+                  key={delay}
+                  initial={{ scale: 0.3, opacity: 0.7 }}
+                  animate={{ scale: 4.2, opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.5, delay, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute -left-16 -top-16 w-32 h-32 rounded-full border-2 border-[#10B981]/60"
+                />
+              ))}
+            </React.Fragment>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Layer 4: Ordered Live FIFO Queue Characters (FLOOR-GROUNDED, UNIQUE, NO rotateX!) */}
+      <div
+        className="relative max-w-7xl mx-auto h-full z-10"
+        style={{
+          transform: `translate3d(${parallaxX * 0.18}px, 0, 0)`,
+          transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
+        {/* Dedicated Queue Lane (mathematically guaranteed never to overlap the Counter kiosk!) */}
+        <div className="absolute left-2 sm:left-6 right-[158px] sm:right-[220px] lg:right-[240px] bottom-0 h-full">
+          {/* Subtle Horizontal Flow Guide Line */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block pointer-events-none absolute left-[4%] right-[2%] bottom-[88px] h-[1px] border-t border-dashed border-zinc-300/80 dark:border-white/10"
+          />
+
+          <AnimatePresence initial={false}>
+            {queue.map((guest, idx) => {
+              const isFront = idx === 0;
+              const isCalling = isFront && phase === 'calling';
+              const isServed = isFront && phase === 'served';
+              const isHovered = hoveredId === guest.id;
+              const waitMins = idx * guest.venue.avgMin;
+
+              // Show all 5 on lg+, 4 on sm/md, 2 on tiny mobile (clean spacing!)
+              const visibilityCls =
+                idx >= 4
+                  ? 'hidden lg:flex'
+                  : idx === 3
+                  ? 'hidden md:flex'
+                  : idx === 2
+                  ? 'hidden sm:flex'
+                  : 'flex';
+
+              return (
+                <motion.div
+                  key={guest.id}
+                  layout
+                  initial={{ opacity: 0, x: -70, scale: 0.92 }}
+                  animate={{
+                    opacity: isServed ? 0.3 : 1 - idx * 0.08,
+                    x: isServed ? 48 : 0,
+                    y: isCalling ? -10 : 0,
+                    scale: isCalling ? 1.05 : isFront ? 1.02 : Math.max(0.84, 1 - idx * 0.04),
+                  }}
+                  exit={{ opacity: 0, x: 90, scale: 0.9 }}
+                  transition={{
+                    layout: { type: 'spring', stiffness: 260, damping: 28 },
+                    opacity: { duration: 0.35 },
+                    x: { type: 'spring', stiffness: 260, damping: 26 },
+                    y: { type: 'spring', stiffness: 360, damping: 22 },
+                    scale: { type: 'spring', stiffness: 320, damping: 24 },
+                  }}
+                  onMouseEnter={() => setHoveredId(guest.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  style={{
+                    right: slotRightPct(idx),
+                    zIndex: 20 - idx,
+                  }}
+                  className={`${visibilityCls} absolute bottom-0 flex-col items-center cursor-default max-sm:!right-auto ${
+                    idx === 0 ? 'max-sm:!left-[50%]' : 'max-sm:!left-[2%]'
+                  }`}
+                >
+                {/* Safe 2D Floating Ticket Pill (Zero rotateX squash bug!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    y: isCalling ? -6 : isHovered ? -4 : 0,
+                    scale: isCalling ? 1.06 : isHovered ? 1.04 : 1,
+                  }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+                  className={`relative mb-2 px-2.5 py-1 rounded-full border font-mono text-[10.5px] font-semibold tracking-wide whitespace-nowrap shadow-sm flex items-center gap-1.5 transition-colors duration-200 ${
+                    isServed
+                      ? 'bg-[#10B981] text-[#09090B] border-emerald-400'
+                      : isCalling
+                      ? 'bg-[#FF5A1F] text-white border-[#FF7A47] shadow-glow-orange'
+                      : 'bg-white dark:bg-[#18181B] text-[#09090B] dark:text-zinc-100 border-zinc-200 dark:border-white/15'
+                  }`}
+                >
+                  {isServed ? (
+                    <>
+                      <Check className="w-3 h-3 stroke-[3]" />
+                      <span>SERVED</span>
+                    </>
+                  ) : isCalling ? (
+                    <>
+                      <LiveSignalDot color="emerald" size="sm" className="scale-75" />
+                      <span>{guest.ticket} · NOW</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-zinc-400 dark:text-zinc-500">#{idx + 1}</span>
+                      <span>{guest.ticket}</span>
+                      {(isHovered || idx === 1) && (
+                        <span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 font-normal">
+                          · ~{waitMins}m
+                        </span>
+                      )}
+                    </>
+                  )}
+
+                  {/* Speech bubble pointer dot */}
+                  <span
+                    className={`w-2 h-2 rotate-45 absolute left-1/2 -bottom-[4.5px] -translate-x-1/2 border-r border-b transition-colors duration-200 ${
+                      isServed
+                        ? 'bg-[#10B981] border-emerald-400'
+                        : isCalling
+                        ? 'bg-[#FF5A1F] border-[#FF7A47]'
+                        : 'bg-white dark:bg-[#18181B] border-zinc-200 dark:border-white/15'
+                    }`}
+                  />
+                </motion.div>
+
+                {/* Floor-Grounded Open Peeps Character */}
+                <div className="relative flex items-end justify-center">
+                  {/* Soft floor glow ring under active person */}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -bottom-1 w-24 h-4 rounded-full blur-md transition-opacity duration-300 ${
+                      isCalling
+                        ? 'bg-[#FF5A1F]/45 opacity-100'
+                        : isServed
+                        ? 'bg-[#10B981]/50 opacity-100'
+                        : 'bg-emerald-500/20 opacity-0'
+                    }`}
+                  />
+
+                  {/* Emerald checkmark badge when served */}
+                  <AnimatePresence>
+                    {isServed && (
+                      <motion.div
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0, opacity: 0 }}
+                        transition={{ type: 'spring', stiffness: 460, damping: 20 }}
+                        className="absolute right-3 top-3 w-7 h-7 rounded-full bg-[#10B981] text-[#09090B] flex items-center justify-center shadow-lg border-2 border-white dark:border-[#09090B] z-10"
+                      >
+                        <Check className="w-4 h-4 stroke-[3]" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <motion.img
+                    src={guest.peepUrl}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                    animate={
+                      isCalling
+                        ? { y: [0, -8, 0] }
+                        : { y: [0, -2.5, 0] }
+                    }
+                    transition={{
+                      duration: isCalling ? 0.65 : 2.8 + (idx % 3) * 0.4,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    className={`h-[185px] sm:h-[220px] w-auto object-contain object-bottom transition-all duration-300 ${
+                      isCalling
+                        ? 'dark:invert-[0.96] drop-shadow-[0_0_16px_rgba(255,90,31,0.45)]'
+                        : isServed
+                        ? 'dark:invert-[0.96] drop-shadow-[0_0_16px_rgba(16,185,129,0.5)]'
+                        : 'dark:invert-[0.94] drop-shadow-[0_8px_18px_rgba(9,9,11,0.08)]'
+                    }`}
+                  />
+                </div>
+              </motion.div>
+            );
+          })}
+          </AnimatePresence>
         </div>
-      </div>
 
-      {/* Typing Dispatch Pill */}
-      <div className="qcv-compose">
-        <div className="qcv-cen">
-          <div className="qcv-cbox">
-            <span className="qcv-lab" />
-            <span className="txt" />
-            <i className="qcv-caret" />
-          </div>
+        {/* Right-Anchored Service Counter Kiosk (The Destination!) */}
+        <div className="absolute right-3 sm:right-6 lg:right-8 bottom-0 z-30 flex flex-col items-end">
+          <motion.button
+            type="button"
+            onClick={handleManualCallNext}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="group relative w-[142px] sm:w-[196px] rounded-t-3xl bg-[#09090B] dark:bg-[#141418] text-white border border-b-0 border-white/10 dark:border-white/15 p-3.5 sm:p-5 pb-5 sm:pb-7 shadow-[0_-10px_40px_-10px_rgba(16,185,129,0.22)] text-left cursor-pointer"
+          >
+            {/* Top active emerald accent strip */}
+            <div
+              className={`absolute inset-x-4 top-0 h-[2px] rounded-b-full transition-colors duration-300 ${
+                phase === 'calling' ? 'bg-[#FF5A1F]' : 'bg-[#10B981]'
+              }`}
+            />
+
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <KuefyLogoMark
+                size="sm"
+                className="!bg-white/10 [&>span:not(:nth-child(3))]:!bg-white"
+              />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono uppercase tracking-wider text-emerald-400">
+                <LiveSignalDot color={phase === 'calling' ? 'orange' : 'emerald'} size="sm" className="scale-[0.7]" />
+                {phase === 'calling' ? 'Call' : 'Open'}
+              </span>
+            </div>
+
+            <div className="text-[9.5px] font-mono uppercase tracking-[0.16em] text-zinc-400">
+              Now Serving
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={frontGuest?.ticket}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className={`font-mono text-2xl sm:text-4xl font-bold tabular-nums tracking-tight mt-0.5 ${
+                  phase === 'calling' ? 'text-[#FF8A5E]' : 'text-white'
+                }`}
+              >
+                {frontGuest?.ticket}
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="mt-2 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-zinc-400">
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-emerald-400" />
+                Served
+              </span>
+              <span className="text-white font-bold tabular-nums">{servedCount}</span>
+            </div>
+          </motion.button>
         </div>
       </div>
     </div>
