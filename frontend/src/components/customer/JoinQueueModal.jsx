@@ -40,7 +40,11 @@ export const JoinQueueModal = ({ isOpen, onClose, service }) => {
 
       if (publicToken) {
         try {
-          const saved = JSON.parse(localStorage.getItem('kuefy_active_tickets') || localStorage.getItem('queueless_active_tickets') || '[]');
+          const saved = JSON.parse(
+            localStorage.getItem('kuefy_active_tickets') ||
+              localStorage.getItem('queueless_active_tickets') ||
+              '[]'
+          );
           const filtered = saved.filter((t) => t.publicToken !== publicToken);
           filtered.unshift({
             publicToken,
@@ -51,7 +55,8 @@ export const JoinQueueModal = ({ isOpen, onClose, service }) => {
             status: data.ticket?.status || 'WAITING',
             joinedAt: data.ticket?.joinedAt || new Date().toISOString(),
           });
-          localStorage.setItem('kuefy_active_tickets', JSON.stringify(filtered.slice(0, 5))); localStorage.removeItem('queueless_active_tickets');
+          localStorage.setItem('kuefy_active_tickets', JSON.stringify(filtered.slice(0, 5)));
+          localStorage.removeItem('queueless_active_tickets');
         } catch (storageErr) {
           console.warn('Storage error:', storageErr);
         }
@@ -71,80 +76,76 @@ export const JoinQueueModal = ({ isOpen, onClose, service }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Join Virtual Queue">
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Service Highlight */}
-        <div className="p-4 bg-[#FAF8F3] dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/80 rounded-2xl">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#3F6451] dark:text-[#A7D7BC]">
+        <div className="p-4 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.08] rounded-2xl">
+          <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             Selected Service
           </div>
-          <div className="font-serif text-lg font-normal text-[#1A231E] dark:text-white mt-0.5">
+          <div className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white mt-0.5">
             {service.name}
           </div>
-          <div className="flex items-center gap-4 text-xs text-[#59665F] dark:text-stone-300 mt-2 font-medium">
-            <span className="flex items-center gap-1.5">
-              <Ticket className="w-3.5 h-3.5 text-[#184E38] dark:text-[#A7D7BC]" />
-              Prefix: <strong className="font-mono text-[#184E38] dark:text-[#A7D7BC] bg-[#E2EDE7] dark:bg-[#184E38]/40 px-1.5 py-0.5 rounded">{service.ticketPrefix}</strong>
+          <div className="flex items-center gap-4 text-xs text-zinc-600 dark:text-zinc-300 mt-2.5 font-mono">
+            <span className="inline-flex items-center gap-1.5">
+              <Ticket className="w-3.5 h-3.5 text-emerald-500" />
+              Prefix: <strong className="text-[#09090B] dark:text-white">{service.ticketPrefix}</strong>
             </span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#F8A084]" />
-              Avg wait: ~{service.averageServiceTime || 10}m
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#FF5A1F]" />
+              Avg: ~{service.averageServiceTime || 10}m
             </span>
           </div>
         </div>
 
         {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-start gap-2 shadow-2xs">
+          <div className="p-3 bg-rose-500/10 border border-rose-500/25 rounded-xl text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Customer Name */}
         <div>
-          <label className="block text-xs font-semibold text-[#37433C] dark:text-stone-300 mb-1.5">
-            Your Full Name <span className="text-rose-500">*</span>
+          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+            Full Name <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
-            <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Aman Sharma"
-              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl text-sm text-[#1A231E] dark:text-stone-100 placeholder:text-stone-300 focus:outline-none focus:border-[#184E38] focus:ring-2 focus:ring-[#184E38]/20 transition-all shadow-2xs"
+              className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl text-sm text-[#09090B] dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
             />
           </div>
         </div>
 
-        {/* Customer Phone */}
         <div>
-          <label className="block text-xs font-semibold text-[#37433C] dark:text-stone-300 mb-1.5">
-            Mobile Phone Number <span className="text-rose-500">*</span>
+          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+            Mobile Number <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
-            <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Phone className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="tel"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="e.g. 9876543210"
-              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl text-sm text-[#1A231E] dark:text-stone-100 placeholder:text-stone-300 focus:outline-none focus:border-[#184E38] focus:ring-2 focus:ring-[#184E38]/20 transition-all shadow-2xs"
+              className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-xl text-sm text-[#09090B] dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
             />
           </div>
-          <p className="text-[11px] text-[#59665F] dark:text-stone-400 mt-1.5 flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#184E38] dark:text-[#A7D7BC] shrink-0" />
-            <span>Used only for your live turn chime. Zero spam.</span>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <span>Used only for your live ticket recovery & turn alert.</span>
           </p>
         </div>
 
-        {/* Buttons */}
-        <div className="pt-3 flex items-center justify-end gap-3 border-t border-stone-200/60 dark:border-stone-800">
+        <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-zinc-200/70 dark:border-white/[0.08]">
           <Button variant="secondary" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={loading}>
-            Get Virtual Ticket
+            Get Virtual Pass
           </Button>
         </div>
       </form>

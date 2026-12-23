@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { BorderBeamContainer, ShimmerButton, LiveSignalDot } from '../ui/kuefy-primitives';
 import {
   PhoneCall,
   Play,
@@ -34,47 +35,47 @@ export const QueueControlPanel = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner: Status & Toggle */}
-      <div className="bg-white dark:bg-stone-900 rounded-[28px] p-6 border border-stone-200/80 dark:border-stone-800 shadow-soft-float flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors duration-200">
+      {/* Header Bar */}
+      <div className="bg-white dark:bg-[#111114] rounded-3xl p-6 border border-zinc-200/80 dark:border-white/[0.08] shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono px-3 py-1 bg-[#FAF8F3] dark:bg-stone-800 text-[#184E38] dark:text-[#A7D7BC] text-xs font-bold rounded-xl border border-stone-200 dark:border-stone-700">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono px-2.5 py-1 bg-[#09090B] text-white dark:bg-white dark:text-[#09090B] text-xs font-bold rounded-lg">
               {service.ticketPrefix}
             </span>
-            <h2 className="font-serif text-2xl font-normal text-[#1A231E] dark:text-white">{service.name}</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-[#09090B] dark:text-white">
+              {service.name}
+            </h2>
             <Badge status={isOpen ? 'OPEN' : 'CLOSED'} size="md" />
           </div>
-          <p className="text-xs text-[#59665F] dark:text-stone-400 mt-1.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
             {isOpen
-              ? 'Queue is OPEN and actively accepting new guest entries.'
-              : 'Queue is CLOSED. Existing waiting customers can still be processed.'}
+              ? 'Accepting new virtual tickets in real time.'
+              : 'Queue paused. Existing guests can still be processed.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
             variant="outline"
-            size="md"
+            size="sm"
             loading={actionLoading === 'resetSequence'}
             onClick={onResetSequence}
-            className="text-stone-700 dark:text-stone-200 hover:text-[#184E38] dark:hover:text-[#A7D7BC]"
             title={`Reset ticket counter to #${service?.ticketPrefix || 'A'}-001`}
           >
-            <RotateCcw className="w-4 h-4 mr-1.5" />
-            <span>Reset for New Day (#{service?.ticketPrefix || 'A'}-001)</span>
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset (#{service?.ticketPrefix || 'A'}-001)</span>
           </Button>
 
           <Button
-            variant={isOpen ? 'danger' : 'primary'}
-            size="md"
+            variant={isOpen ? 'danger' : 'emerald'}
+            size="sm"
             loading={actionLoading === 'toggleQueue'}
             onClick={onToggleQueue}
-            className="shrink-0"
           >
             {isOpen ? (
               <>
                 <ToggleRight className="w-4 h-4" />
-                <span>Close Queue</span>
+                <span>Pause Queue</span>
               </>
             ) : (
               <>
@@ -86,81 +87,84 @@ export const QueueControlPanel = ({
         </div>
       </div>
 
-      {/* Active Operational Station Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Current Active Customer */}
-        <div className="lg:col-span-7 bg-white dark:bg-stone-900 rounded-[28px] p-6 sm:p-7 border border-stone-200/80 dark:border-stone-800 shadow-soft-float flex flex-col justify-between transition-colors duration-200">
+      {/* Main Split Console */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Current Active Station */}
+        <div className="lg:col-span-7 bg-white dark:bg-[#111114] rounded-3xl p-6 sm:p-7 border border-zinc-200/80 dark:border-white/[0.08] shadow-card flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-stone-200/60 dark:border-stone-800 pb-3 mb-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#59665F] dark:text-stone-400">
-                Current Operational Station
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100 dark:border-white/[0.07]">
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Active Station
               </span>
               {currentTicket ? (
                 <Badge status={currentTicket.status} size="md" />
               ) : (
-                <span className="text-xs text-stone-400 font-medium">Counter Idle</span>
+                <span className="text-xs font-mono text-zinc-400">IDLE</span>
               )}
             </div>
 
-            {currentTicket && ['CALLED', 'SERVING'].includes(currentTicket.status) ? (
+            {hasActiveCurrent ? (
               <div className="space-y-4">
-                {/* Big Ticket Display */}
-                <div className="flex items-center justify-between p-5 bg-[#FAF8F3] dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/80 rounded-2xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.08]">
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#3F6451] dark:text-[#A7D7BC]">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
                       Ticket Number
                     </div>
-                    <div className="font-mono text-4xl sm:text-5xl font-extrabold text-[#184E38] dark:text-[#A7D7BC] mt-1">
+                    <div className="font-mono text-5xl font-bold tracking-[-0.04em] tabular-nums text-[#09090B] dark:text-white mt-1">
                       {currentTicket.ticketNumber}
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-xs text-[#59665F] dark:text-stone-400">Customer</div>
-                    <div className="text-base font-bold text-[#1A231E] dark:text-white mt-0.5">
+                  <div className="sm:text-right">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                      Customer
+                    </div>
+                    <div className="text-base font-bold text-[#09090B] dark:text-white mt-0.5">
                       {currentTicket.customerName}
                     </div>
-                    <div className="text-xs text-[#59665F] dark:text-stone-400 font-mono">
+                    <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
                       {currentTicket.customerPhone}
                     </div>
                   </div>
                 </div>
 
-                {/* Status Specific Information */}
                 {isCalled && (
-                  <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs flex items-center gap-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <div className="p-3.5 rounded-xl bg-[#FF5A1F]/10 border border-[#FF5A1F]/25 text-[#C2410C] dark:text-[#FF7A47] text-xs flex items-center gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>
-                      Customer has been <strong>CALLED</strong>. Audio chime sent to their phone.
+                      Customer <strong>CALLED</strong>. Turn chime sent to their device.
                     </span>
                   </div>
                 )}
 
                 {isServing && (
-                  <div className="p-3.5 bg-[#E2EDE7] border border-[#C5DCCF] rounded-xl text-[#184E38] text-xs flex items-center gap-2.5">
-                    <Clock className="w-4 h-4 shrink-0 text-[#184E38]" />
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs flex items-center gap-2.5">
+                    <Clock className="w-4 h-4 shrink-0" />
                     <span>
-                      Currently <strong>SERVING</strong>. Click complete when service finishes.
+                      Currently <strong>SERVING</strong>. Mark complete when finished.
                     </span>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="py-14 text-center text-stone-400">
-                <User className="w-12 h-12 mx-auto text-stone-300 dark:text-stone-600 mb-2" />
-                <div className="font-serif text-lg font-normal text-[#1A231E] dark:text-white">Counter is currently free</div>
-                <p className="text-xs text-[#59665F] dark:text-stone-400 mt-1">
-                  Click "Call Next Customer" to notify the next person in line.
+              <div className="py-12 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] flex items-center justify-center mx-auto mb-3 text-zinc-400">
+                  <User className="w-6 h-6" />
+                </div>
+                <div className="text-base font-semibold text-[#09090B] dark:text-white">
+                  Counter is free
+                </div>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                  Use the Queue Dispatcher to call the next waiting guest.
                 </p>
               </div>
             )}
           </div>
 
-          {/* Action buttons for current ticket */}
-          <div className="pt-6 border-t border-stone-200/60 dark:border-stone-800 mt-6 flex flex-wrap items-center gap-3">
+          <div className="pt-5 mt-5 border-t border-zinc-100 dark:border-white/[0.07] flex flex-wrap gap-2.5">
             {isCalled && (
               <>
                 <Button
-                  variant="primary"
+                  variant="emerald"
                   className="flex-1"
                   loading={actionLoading === 'startServing'}
                   onClick={() => onStartServing(currentTicket._id)}
@@ -170,7 +174,6 @@ export const QueueControlPanel = ({
                 </Button>
                 <Button
                   variant="danger"
-                  className="px-4"
                   loading={actionLoading === 'markNoShow'}
                   onClick={() => onNoShow(currentTicket._id)}
                 >
@@ -182,75 +185,81 @@ export const QueueControlPanel = ({
 
             {isServing && (
               <Button
-                variant="success"
-                className="w-full py-3 text-base"
+                variant="emerald"
+                size="lg"
+                className="w-full"
                 loading={actionLoading === 'complete'}
                 onClick={() => onComplete(currentTicket._id)}
               >
                 <CheckCircle2 className="w-5 h-5" />
-                <span>Mark Completed & Next</span>
+                <span>Mark Completed & Ready for Next</span>
               </Button>
             )}
 
             {!hasActiveCurrent && (
-              <div className="w-full text-center text-xs text-[#59665F] dark:text-stone-400">
-                Ready to dispatch next ticket in line
+              <div className="w-full text-center text-[11px] font-mono text-zinc-400">
+                READY TO DISPATCH NEXT FIFO TICKET
               </div>
             )}
           </div>
         </div>
 
-        {/* Next in Line / Dispatch Console Card */}
-        <div className="lg:col-span-5 bg-[#184E38] text-white rounded-[28px] p-6 sm:p-7 shadow-soft-lift flex flex-col justify-between border border-[#2D5A43]">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-white/20 mb-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#C5DCCF]">
+        {/* High-Contrast Dark Dispatcher Card with Border Beam */}
+        <BorderBeamContainer
+          duration={7}
+          radius="rounded-3xl"
+          className="lg:col-span-5 shadow-card-hover"
+          innerClassName="bg-[#09090B] text-white p-6 sm:p-7 flex flex-col justify-between overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-emerald-500/20 blur-3xl"
+          />
+
+          <div className="relative z-10">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                <LiveSignalDot color="emerald" size="sm" />
                 Queue Dispatcher
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/10 text-white border border-white/15">
                 {waitingCount} Waiting
               </span>
             </div>
 
-            <div className="space-y-4 my-6">
-              <div className="text-center py-4">
-                <div className="text-[#C5DCCF] text-xs font-semibold uppercase tracking-wider">
-                  Customers in Queue
-                </div>
-                <div className="font-serif text-6xl font-normal text-white mt-1">
-                  {waitingCount}
-                </div>
-                <div className="text-xs text-[#E2EDE7] mt-2">
-                  Est. remaining time: ~{waitingCount * (service.averageServiceTime || 10)} mins
-                </div>
+            <div className="py-8 text-center">
+              <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">
+                Waiting in Line
               </div>
-
-              {hasActiveCurrent && (
-                <div className="p-3 bg-white/10 border border-white/20 rounded-xl text-white text-xs text-center flex items-center justify-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-[#F8A084]" />
-                  <span>Finish or clear current ticket before calling next.</span>
-                </div>
-              )}
+              <div className="font-mono text-7xl font-bold tabular-nums text-white mt-2">
+                {waitingCount}
+              </div>
+              <div className="text-xs font-mono text-emerald-400 mt-2">
+                ~{waitingCount * (service.averageServiceTime || 10)} min remaining load
+              </div>
             </div>
-          </div>
 
-          <div>
-            <button
-              type="button"
-              disabled={hasActiveCurrent || waitingCount === 0 || actionLoading === 'callNext'}
-              onClick={onCallNext}
-              className="w-full py-4 px-6 bg-[#FAF8F3] hover:bg-white text-[#184E38] text-base font-bold rounded-2xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-98"
-            >
-              <PhoneCall className="w-5 h-5 text-[#184E38]" />
-              <span>Call Next Customer (FIFO)</span>
-            </button>
-            {waitingCount === 0 && (
-              <p className="text-[11px] text-[#C5DCCF] text-center mt-2">
-                Waiting queue is currently empty.
-              </p>
+            {hasActiveCurrent && (
+              <div className="p-3 mb-4 rounded-xl bg-white/[0.06] border border-white/10 text-zinc-300 text-xs text-center">
+                Finish or mark current ticket before calling next.
+              </div>
             )}
           </div>
-        </div>
+
+          <div className="relative z-10">
+            <ShimmerButton
+              variant="emerald"
+              disabled={hasActiveCurrent || waitingCount === 0 || actionLoading === 'callNext'}
+              onClick={onCallNext}
+              className="w-full !rounded-2xl !py-4 !text-sm"
+            >
+              <PhoneCall className="w-4 h-4" />
+              <span>
+                {actionLoading === 'callNext' ? 'Calling...' : 'Call Next Customer (FIFO)'}
+              </span>
+            </ShimmerButton>
+          </div>
+        </BorderBeamContainer>
       </div>
     </div>
   );

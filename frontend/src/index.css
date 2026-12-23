@@ -7,18 +7,43 @@
     scroll-behavior: smooth;
     @apply antialiased;
   }
+
   body {
-    @apply bg-[#F5F2EB] text-[#1C2520] dark:bg-[#080A09] dark:text-[#E8EFEA] min-h-screen antialiased transition-colors duration-150;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    selection-background-color: #184E38;
+    @apply bg-[#F8F9FA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA] min-h-screen antialiased transition-colors duration-200;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {
-    background-color: #184E38;
+    background-color: #09090B;
     color: #ffffff;
   }
 
-  /* Slim Aesthetic Scrollbar */
+  .dark ::selection {
+    background-color: #10B981;
+    color: #09090B;
+  }
+
+  /* Clean autofill colors matching Light & Dark inputs */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #f4f4f5 inset !important;
+    -webkit-text-fill-color: #09090b !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #18181b inset !important;
+    -webkit-text-fill-color: #fafafa !important;
+    caret-color: #fafafa;
+  }
+
+  /* Precision Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -27,49 +52,100 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #D9D2C5;
+    background: rgba(113, 113, 122, 0.35);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #184E38;
+    background: rgba(16, 185, 129, 0.65);
   }
 }
 
-/* Pulse glow effect for live status in Forest Green */
-@keyframes live-ping {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(24, 78, 56, 0.7);
+@layer utilities {
+  /* Crisp dotted architectural background (inspired by 21st.dev Analytics Bento) */
+  .bg-dot-grid {
+    background-image: radial-gradient(rgba(9, 9, 11, 0.1) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 10px rgba(24, 78, 56, 0);
+  .dark .bg-dot-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(24, 78, 56, 0);
+
+  /* Subtle hairline grid */
+  .bg-line-grid {
+    background-image:
+      linear-gradient(to right, rgba(9, 9, 11, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(9, 9, 11, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .dark .bg-line-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Hide scrollbar while keeping scroll */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Conic gradient spin for BorderBeam */
+  .border-beam-conic {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 285deg,
+      rgba(16, 185, 129, 0.95) 330deg,
+      rgba(255, 90, 31, 0.9) 352deg,
+      transparent 360deg
+    );
+  }
+  .border-beam-conic-subtle {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 270deg,
+      rgba(9, 9, 11, 0.65) 325deg,
+      rgba(16, 185, 129, 0.85) 350deg,
+      transparent 360deg
+    );
+  }
+  .dark .border-beam-conic-subtle {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 270deg,
+      rgba(255, 255, 255, 0.65) 325deg,
+      rgba(16, 185, 129, 0.95) 350deg,
+      transparent 360deg
+    );
+  }
+
+  /* Marquee mask edges */
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
   }
 }
 
-.animate-live-glow {
-  animation: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Rising Ball / Stairs Animation Loader (Uiverse / Shadcn UI)                */
-/* -------------------------------------------------------------------------- */
+/* Rising Ball Loader rethemed to Obsidian + Emerald Signal */
 :root {
-  --loader-ball-color: #184E38;
-  --loader-ball-glow: none;
-  --loader-step-color: #C5DCCF;
-  --loader-step-fade: rgba(197, 220, 207, 0);
+  --loader-ball-color: #10B981;
+  --loader-ball-glow: 0 0 18px rgba(16, 185, 129, 0.35);
+  --loader-step-color: #D4D4D8;
+  --loader-step-fade: rgba(212, 212, 216, 0);
 }
 
 .dark {
-  --loader-ball-color: #D4FF00;
-  --loader-ball-glow: 0 0 16px rgba(212, 255, 0, 0.5);
-  --loader-step-color: #2D3A32;
-  --loader-step-fade: rgba(45, 58, 50, 0);
+  --loader-ball-color: #10B981;
+  --loader-ball-glow: 0 0 22px rgba(16, 185, 129, 0.55);
+  --loader-step-color: #27272A;
+  --loader-step-fade: rgba(39, 39, 42, 0);
 }
 
 .loader {
@@ -87,8 +163,8 @@
   height: 30px;
   width: 30px;
   border-radius: 50%;
-  background: var(--loader-ball-color, #184E38);
-  box-shadow: var(--loader-ball-glow, none);
+  background: var(--loader-ball-color);
+  box-shadow: var(--loader-ball-glow);
   animation: loading-bounce 0.5s ease-in-out infinite alternate;
 }
 
@@ -100,9 +176,10 @@
   height: 7px;
   width: 45px;
   border-radius: 4px;
-  box-shadow: 0 5px 0 var(--loader-step-color, #C5DCCF),
-              -35px 50px 0 var(--loader-step-color, #C5DCCF),
-              -70px 95px 0 var(--loader-step-color, #C5DCCF);
+  box-shadow:
+    0 5px 0 var(--loader-step-color),
+    -35px 50px 0 var(--loader-step-color),
+    -70px 95px 0 var(--loader-step-color);
   animation: loading-step 1s ease-in-out infinite;
 }
 
@@ -123,15 +200,17 @@
 
 @keyframes loading-step {
   0% {
-    box-shadow: 0 10px 0 var(--loader-step-fade, rgba(0, 0, 0, 0)),
-                0 10px 0 var(--loader-step-color, #f2f2f2),
-                -35px 50px 0 var(--loader-step-color, #f2f2f2),
-                -70px 90px 0 var(--loader-step-color, #f2f2f2);
+    box-shadow:
+      0 10px 0 var(--loader-step-fade),
+      0 10px 0 var(--loader-step-color),
+      -35px 50px 0 var(--loader-step-color),
+      -70px 90px 0 var(--loader-step-color);
   }
   100% {
-    box-shadow: 0 10px 0 var(--loader-step-color, #f2f2f2),
-                -35px 50px 0 var(--loader-step-color, #f2f2f2),
-                -70px 90px 0 var(--loader-step-color, #f2f2f2),
-                -70px 90px 0 var(--loader-step-fade, rgba(0, 0, 0, 0));
+    box-shadow:
+      0 10px 0 var(--loader-step-color),
+      -35px 50px 0 var(--loader-step-color),
+      -70px 90px 0 var(--loader-step-color),
+      -70px 90px 0 var(--loader-step-fade);
   }
 }

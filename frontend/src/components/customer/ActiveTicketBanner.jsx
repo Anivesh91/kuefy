@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ticketApi } from '../../api/ticketApi';
 import { useSocket } from '../../context/SocketContext';
-import { Ticket, ArrowRight, X } from 'lucide-react';
+import { LiveSignalDot } from '../ui/kuefy-primitives';
+import { ArrowRight, X } from 'lucide-react';
 
 export const ActiveTicketBanner = () => {
   const location = useLocation();
@@ -12,16 +14,25 @@ export const ActiveTicketBanner = () => {
 
   const purgeTicketFromStorage = (publicToken) => {
     try {
-      const saved = JSON.parse(localStorage.getItem('kuefy_active_tickets') || localStorage.getItem('queueless_active_tickets') || '[]');
+      const saved = JSON.parse(
+        localStorage.getItem('kuefy_active_tickets') ||
+          localStorage.getItem('queueless_active_tickets') ||
+          '[]'
+      );
       const updated = saved.filter((t) => t.publicToken !== publicToken);
-      localStorage.setItem('kuefy_active_tickets', JSON.stringify(updated)); localStorage.removeItem('queueless_active_tickets');
+      localStorage.setItem('kuefy_active_tickets', JSON.stringify(updated));
+      localStorage.removeItem('queueless_active_tickets');
     } catch (e) {}
     setActiveTicket(null);
   };
 
   const verifyAndLoadActiveTicket = async () => {
     try {
-      const saved = JSON.parse(localStorage.getItem('kuefy_active_tickets') || localStorage.getItem('queueless_active_tickets') || '[]');
+      const saved = JSON.parse(
+        localStorage.getItem('kuefy_active_tickets') ||
+          localStorage.getItem('queueless_active_tickets') ||
+          '[]'
+      );
       if (!Array.isArray(saved) || saved.length === 0) {
         setActiveTicket(null);
         return;
@@ -77,7 +88,10 @@ export const ActiveTicketBanner = () => {
     if (!socket || !activeTicket) return;
 
     const handleTicketEnd = (payload) => {
-      const matchId = payload?.ticketId && activeTicket.ticketId && payload.ticketId.toString() === activeTicket.ticketId.toString();
+      const matchId =
+        payload?.ticketId &&
+        activeTicket.ticketId &&
+        payload.ticketId.toString() === activeTicket.ticketId.toString();
       const matchToken = payload?.publicToken && payload.publicToken === activeTicket.publicToken;
       if (matchId || matchToken) {
         purgeTicketFromStorage(activeTicket.publicToken);
@@ -85,7 +99,10 @@ export const ActiveTicketBanner = () => {
     };
 
     const handleStatusUpdate = (payload) => {
-      const matchId = payload?.ticketId && activeTicket.ticketId && payload.ticketId.toString() === activeTicket.ticketId.toString();
+      const matchId =
+        payload?.ticketId &&
+        activeTicket.ticketId &&
+        payload.ticketId.toString() === activeTicket.ticketId.toString();
       if (matchId && payload.status) {
         setActiveTicket((prev) => (prev ? { ...prev, status: payload.status } : prev));
       }
@@ -106,62 +123,68 @@ export const ActiveTicketBanner = () => {
     };
   }, [socket, activeTicket]);
 
-  if (
+  const hidden =
     !activeTicket ||
     dismissed ||
     location.pathname === '/organization/login' ||
     location.pathname === '/organization/register' ||
-    location.pathname.startsWith('/customer/tickets/')
-  )
-    return null;
+    location.pathname.startsWith('/customer/tickets/');
+
+  const isCalled = activeTicket?.status === 'CALLED';
 
   return (
-    <div className="bg-[#184E38] text-[#F5F2EB] px-4 py-2.5 shadow-sm border-b border-[#2D5A43] relative z-40 animate-in slide-in-from-top duration-200">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-2.5 w-2.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-300" />
-          </span>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold text-[#C5DCCF] uppercase tracking-wider text-[10px]">
-              Active Ticket:
-            </span>
-            <span className="font-mono font-bold bg-white/15 px-2 py-0.5 rounded-md text-white border border-white/20">
-              {activeTicket.ticketNumber}
-            </span>
-            {activeTicket.organizationName && (
-              <span className="text-[#E2EDE7]">
-                at <strong>{activeTicket.organizationName}</strong>
+    <AnimatePresence>
+      {!hidden && (
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          className="px-3 sm:px-6 pt-2 relative z-30"
+        >
+          <div
+            className={`mx-auto max-w-6xl rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs shadow-lg border ${
+              isCalled
+                ? 'bg-[#FF5A1F] text-white border-[#FF7A47]'
+                : 'bg-[#09090B] text-white border-white/10'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 flex-wrap justify-center sm:justify-start">
+              <LiveSignalDot color={isCalled ? 'emerald' : 'emerald'} size="sm" />
+              <span className="font-mono uppercase tracking-wider text-[10px] text-white/70">
+                {isCalled ? 'Your Turn!' : 'Active Ticket'}
               </span>
-            )}
-            {activeTicket.serviceName && (
-              <span className="text-[#C5DCCF] hidden md:inline">
-                ({activeTicket.serviceName})
+              <span className="font-mono font-bold bg-white/15 px-2 py-0.5 rounded-md border border-white/20">
+                {activeTicket.ticketNumber}
               </span>
-            )}
-          </div>
-        </div>
+              {activeTicket.organizationName && (
+                <span className="text-white/90">
+                  at <strong>{activeTicket.organizationName}</strong>
+                </span>
+              )}
+              {activeTicket.serviceName && (
+                <span className="text-white/60 hidden md:inline">({activeTicket.serviceName})</span>
+              )}
+            </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            to={`/customer/tickets/${activeTicket.publicToken}`}
-            className="inline-flex items-center gap-1 bg-[#FAF8F3] text-[#184E38] font-semibold px-3 py-1 rounded-lg hover:bg-white transition-all shadow-2xs hover:scale-[1.02] active:scale-95"
-          >
-            <span>Live Ticket Tracker</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-          <button
-            onClick={() => {
-              setDismissed(true);
-            }}
-            className="text-[#C5DCCF] hover:text-white p-0.5 rounded-md focus:outline-none cursor-pointer"
-            title="Dismiss banner"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-    </div>
+            <div className="flex items-center gap-2">
+              <Link
+                to={`/customer/tickets/${activeTicket.publicToken}`}
+                className="inline-flex items-center gap-1.5 bg-white text-[#09090B] font-semibold px-3 py-1 rounded-full hover:bg-zinc-100 transition-colors"
+              >
+                <span>Open Pass</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                onClick={() => setDismissed(true)}
+                className="text-white/70 hover:text-white p-1 rounded-full cursor-pointer"
+                title="Dismiss banner"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

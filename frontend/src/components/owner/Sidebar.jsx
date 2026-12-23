@@ -1,36 +1,24 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Layers, Building2, ExternalLink, Radio } from 'lucide-react';
+import { LayoutDashboard, Layers, Building2, ExternalLink } from 'lucide-react';
+import { LiveSignalDot } from '../ui/kuefy-primitives';
 
 export const Sidebar = ({ organization }) => {
   const navItems = [
-    {
-      label: 'Dashboard',
-      path: '/organization/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      label: 'Services & Queues',
-      path: '/organization/services',
-      icon: Layers,
-    },
-    {
-      label: 'Organization Profile',
-      path: '/organization/profile',
-      icon: Building2,
-    },
+    { label: 'Command Center', path: '/organization/dashboard', icon: LayoutDashboard },
+    { label: 'Services & Queues', path: '/organization/services', icon: Layers },
+    { label: 'Organization Profile', path: '/organization/profile', icon: Building2 },
   ];
 
   return (
-    <aside className="w-full md:w-64 bg-white dark:bg-stone-900 border-r border-stone-200/80 dark:border-stone-800 min-h-[calc(100vh-4rem)] p-4 sm:p-5 flex flex-col justify-between shrink-0 transition-colors duration-200">
-      <div className="space-y-6">
-        {/* Org Banner Card */}
+    <aside className="w-full md:w-64 bg-white/80 dark:bg-[#0D0D10] border-b md:border-b-0 md:border-r border-zinc-200/80 dark:border-white/[0.08] md:min-h-[calc(100vh-5rem)] p-4 sm:p-5 flex flex-col justify-between gap-4 shrink-0 transition-colors duration-200">
+      <div className="space-y-5">
         {organization && (
-          <div className="p-4 bg-[#FAF8F3] dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/80 rounded-2xl">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#3F6451] dark:text-[#A7D7BC]">
-              Active Business
+          <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.08]">
+            <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Active Venue
             </div>
-            <div className="font-serif text-base font-normal text-[#1A231E] dark:text-white truncate mt-0.5">
+            <div className="text-sm font-semibold text-[#09090B] dark:text-white truncate mt-1">
               {organization.name}
             </div>
             {organization.slug && (
@@ -38,17 +26,16 @@ export const Sidebar = ({ organization }) => {
                 href={`/customer/organizations/${organization.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-[#184E38] dark:text-[#A7D7BC] hover:underline font-semibold mt-2.5"
+                className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline mt-2"
               >
-                <span>View Storefront</span>
+                <span>Open Storefront</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}
           </div>
         )}
 
-        {/* Navigation Links */}
-        <nav className="space-y-1.5">
+        <nav className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -56,10 +43,10 @@ export const Sidebar = ({ organization }) => {
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                  `flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive
-                      ? 'bg-[#E2EDE7] dark:bg-[#184E38]/40 text-[#184E38] dark:text-[#E2EDE7] shadow-2xs border border-[#C5DCCF]/70 dark:border-[#2D5A43]'
-                      : 'text-[#59665F] dark:text-stone-300 hover:bg-[#FAF8F3] dark:hover:bg-stone-800 hover:text-[#184E38] dark:hover:text-white'
+                      ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B] shadow-sm'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-[#09090B] dark:hover:text-white'
                   }`
                 }
               >
@@ -71,12 +58,11 @@ export const Sidebar = ({ organization }) => {
         </nav>
       </div>
 
-      {/* Live System Indicator */}
-      <div className="p-3.5 bg-[#E2EDE7]/60 dark:bg-[#184E38]/20 border border-[#C5DCCF]/60 dark:border-[#2D5A43] rounded-2xl text-xs text-[#184E38] dark:text-[#A7D7BC] flex items-center gap-2.5">
-        <Radio className="w-4 h-4 text-[#184E38] dark:text-[#A7D7BC] animate-pulse shrink-0" />
+      <div className="hidden md:flex items-center gap-2.5 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
+        <LiveSignalDot color="emerald" size="sm" />
         <div>
-          <div className="font-bold text-[11px] tracking-wide">Real-Time Sync Active</div>
-          <div className="text-[10px] text-[#3F6451] dark:text-[#8BC5A7]">Connected to Socket.IO</div>
+          <div className="text-[11px] font-mono font-semibold">Live Dispatch Active</div>
+          <div className="text-[10px] opacity-80">Socket.IO sync online</div>
         </div>
       </div>
     </aside>

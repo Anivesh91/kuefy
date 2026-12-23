@@ -13,28 +13,30 @@ export const Button = ({
   ...props
 }) => {
   const baseStyles =
-    'relative overflow-hidden inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-stone-900 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.985]';
+    'relative overflow-hidden inline-flex items-center justify-center font-semibold tracking-tight rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 dark:focus:ring-white dark:focus:ring-offset-[#09090B] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
 
   const variants = {
     primary:
-      'bg-[#184E38] hover:bg-[#123E2C] text-white shadow-sm hover:shadow focus:ring-[#184E38]',
+      'bg-[#09090B] hover:bg-[#18181B] text-white dark:bg-[#FAFAFA] dark:hover:bg-white dark:text-[#09090B] shadow-sm',
+    emerald:
+      'bg-[#10B981] hover:bg-[#059669] text-[#09090B] shadow-sm',
     secondary:
-      'bg-[#EBE4D5]/80 hover:bg-[#EBE4D5] dark:bg-stone-800 dark:hover:bg-stone-700 text-[#1C2520] dark:text-stone-100 focus:ring-stone-400 border border-stone-200/80 dark:border-stone-700',
+      'bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800/80 dark:hover:bg-zinc-700 text-[#09090B] dark:text-zinc-100 border border-zinc-200/80 dark:border-white/10',
     success:
-      'bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm focus:ring-emerald-600',
+      'bg-[#10B981] hover:bg-[#059669] text-[#09090B] font-bold shadow-sm',
     danger:
       'bg-rose-600 hover:bg-rose-700 text-white shadow-sm focus:ring-rose-500',
     outline:
-      'bg-transparent hover:bg-[#EBE4D5]/50 dark:hover:bg-stone-800 text-[#1C2520] dark:text-stone-200 border border-stone-300 dark:border-stone-700 focus:ring-stone-400',
+      'bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-[#09090B] dark:text-zinc-100 border border-zinc-300 dark:border-white/15',
     ghost:
-      'bg-transparent hover:bg-[#EBE4D5]/40 dark:hover:bg-stone-800 text-[#59665F] dark:text-stone-300 focus:ring-stone-400',
+      'bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-600 dark:text-zinc-300',
   };
 
   const sizes = {
     sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-sm gap-2',
-    lg: 'px-6 py-2.5 text-base gap-2.5',
-    xl: 'px-8 py-3.5 text-base sm:text-lg gap-3 font-semibold',
+    md: 'px-4 py-2.5 text-sm gap-2',
+    lg: 'px-6 py-3 text-sm sm:text-base gap-2.5',
+    xl: 'px-8 py-3.5 text-base gap-3',
   };
 
   return (

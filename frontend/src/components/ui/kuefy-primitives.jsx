@@ -1,0 +1,337 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useInView, animate } from 'framer-motion';
+
+/* -------------------------------------------------------------------------- */
+/* Kuefy Geometric Brand Mark (Obsidian + Live Signal Bars)                   */
+/* -------------------------------------------------------------------------- */
+export const KuefyLogoMark = ({ size = 'md', className = '' }) => {
+  const dims = size === 'sm' ? 'w-7 h-7 rounded-lg' : size === 'lg' ? 'w-10 h-10 rounded-xl' : 'w-8 h-8 rounded-xl';
+  const bars =
+    size === 'sm'
+      ? [
+          { h: 6, dur: 1.0, delay: 0 },
+          { h: 12, dur: 0.85, delay: 0.12 },
+          { h: 15, dur: 1.15, delay: 0.25 },
+          { h: 9, dur: 0.9, delay: 0.38 },
+        ]
+      : [
+          { h: 7, dur: 1.05, delay: 0 },
+          { h: 14, dur: 0.85, delay: 0.12 },
+          { h: 18, dur: 1.2, delay: 0.24 },
+          { h: 11, dur: 0.9, delay: 0.36 },
+        ];
+
+  return (
+    <div
+      className={`relative ${dims} bg-[#09090B] dark:bg-[#FAFAFA] flex items-center justify-center gap-[2px] shadow-sm shrink-0 overflow-hidden ${className}`}
+    >
+      {bars.map((b, i) => (
+        <motion.span
+          key={i}
+          className={`w-[2px] rounded-full origin-center ${
+            i === 2 ? 'bg-[#10B981]' : 'bg-white dark:bg-[#09090B]'
+          }`}
+          style={{ height: `${b.h}px` }}
+          animate={{ scaleY: [1, 1.35, 0.55, 1.15, 1] }}
+          transition={{ duration: b.dur, repeat: Infinity, ease: 'easeInOut', delay: b.delay }}
+        />
+      ))}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* Live Signal Dot (Airport-grade status indicator)                           */
+/* -------------------------------------------------------------------------- */
+export const LiveSignalDot = ({ color = 'emerald', size = 'sm', pulse = true, className = '' }) => {
+  const palette = {
+    emerald: { core: 'bg-[#10B981]', ring: 'bg-[#10B981]' },
+    orange: { core: 'bg-[#FF5A1F]', ring: 'bg-[#FF5A1F]' },
+    amber: { core: 'bg-amber-500', ring: 'bg-amber-500' },
+    zinc: { core: 'bg-zinc-400', ring: 'bg-zinc-400' },
+    rose: { core: 'bg-rose-500', ring: 'bg-rose-500' },
+  };
+  const sz = size === 'md' ? 'h-2.5 w-2.5' : 'h-2 w-2';
+  const c = palette[color] || palette.emerald;
+
+  return (
+    <span className={`relative inline-flex shrink-0 ${sz} ${className}`}>
+      {pulse && (
+        <span className={`absolute inline-flex h-full w-full rounded-full ${c.ring} opacity-75 animate-pulse-ring`} />
+      )}
+      <span className={`relative inline-flex rounded-full ${sz} ${c.core}`} />
+    </span>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* ShimmerButton (inspired by Magic UI / 21st.dev @dillionverma)              */
+/* -------------------------------------------------------------------------- */
+export const ShimmerButton = ({
+  children,
+  className = '',
+  variant = 'dark',
+  type = 'button',
+  onClick,
+  disabled = false,
+  ...props
+}) => {
+  const base =
+    variant === 'emerald'
+      ? 'bg-[#10B981] text-[#09090B] hover:bg-[#34D399] shadow-glow-emerald'
+      : 'bg-[#09090B] text-white hover:bg-[#18181B] dark:bg-[#FAFAFA] dark:text-[#09090B] dark:hover:bg-white shadow-[0_8px_24px_-6px_rgba(9,9,11,0.35)] dark:shadow-[0_8px_28px_-6px_rgba(255,255,255,0.22)]';
+
+  return (
+    <motion.button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      whileHover={{ scale: disabled ? 1 : 1.015 }}
+      whileTap={{ scale: disabled ? 1 : 0.98 }}
+      className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${base} ${className}`}
+      {...props}
+    >
+      {/* Moving light shimmer sweep */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 dark:via-[#10B981]/30 to-transparent group-hover:animate-shimmer-sweep"
+      />
+      <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
+    </motion.button>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* BorderBeamContainer (inspired by Hyperiux Vault / Magic UI Border Beam)    */
+/* -------------------------------------------------------------------------- */
+export const BorderBeamContainer = ({
+  children,
+  className = '',
+  innerClassName = '',
+  radius = 'rounded-3xl',
+  subtle = false,
+  duration = 6,
+}) => {
+  return (
+    <div className={`relative p-[1px] overflow-hidden ${radius} ${className}`}>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -inset-[100%] animate-border-beam-spin ${
+          subtle ? 'border-beam-conic-subtle opacity-65' : 'border-beam-conic opacity-90'
+        }`}
+        style={{ animationDuration: `${duration}s` }}
+      />
+      <div className={`relative h-full w-full ${radius} ${innerClassName}`}>{children}</div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* SpotlightCard (inspired by @ibelick Motion Primitives on 21st.dev)         */
+/* -------------------------------------------------------------------------- */
+export const SpotlightCard = ({ children, className = '', spotlightColor = 'rgba(16, 185, 129, 0.12)', onClick }) => {
+  const ref = useRef(null);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [opacity, setOpacity] = useState(0);
+
+  const handleMouseMove = (e) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  return (
+    <div
+      ref={ref}
+      onClick={onClick}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setOpacity(1)}
+      onMouseLeave={() => setOpacity(0)}
+      className={`group relative overflow-hidden rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200/80 dark:border-white/[0.08] shadow-card hover:shadow-card-hover transition-all duration-300 ${className}`}
+    >
+      {/* Dynamic cursor-tracking spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px transition-opacity duration-300"
+        style={{
+          opacity,
+          background: `radial-gradient(380px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 65%)`,
+        }}
+      />
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* BlurFade (staggered blur + lift entrance, Magic UI style)                  */
+/* -------------------------------------------------------------------------- */
+export const BlurFade = ({ children, delay = 0, duration = 0.32, yOffset = 10, className = '' }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: yOffset, filter: 'blur(4px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration, delay: Math.min(delay, 0.2), ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* AnimatedCounter (inspired by Vasnev.art Analytics Bento)                   */
+/* -------------------------------------------------------------------------- */
+export const AnimatedCounter = ({ value = 0, prefix = '', suffix = '', duration = 0.9, className = '' }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const numeric = Number(value) || 0;
+    const controls = animate(0, numeric, {
+      duration,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [value, inView, duration]);
+
+  return (
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      {prefix}
+      {display.toLocaleString()}
+      {suffix}
+    </span>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* InfiniteMarquee (seamless horizontal marquee, pause on hover)              */
+/* -------------------------------------------------------------------------- */
+export const InfiniteMarquee = ({ items = [], speed = '30s', className = '' }) => {
+  const duplicated = [...items, ...items];
+  return (
+    <div className={`relative w-full overflow-hidden mask-fade-x group ${className}`}>
+      <div
+        className="flex w-max items-center gap-4 animate-marquee group-hover:[animation-play-state:paused]"
+        style={{ animationDuration: speed }}
+      >
+        {duplicated.map((item, idx) => (
+          <div key={idx} className="shrink-0">
+            {item}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* InteractiveWaitChart (pure SVG live chart, inspired by Vasnev.art Bento)   */
+/* -------------------------------------------------------------------------- */
+const CHART_DATA = [
+  { label: '9a', wait: 8, served: 14 },
+  { label: '10a', wait: 16, served: 22 },
+  { label: '11a', wait: 24, served: 31 },
+  { label: '12p', wait: 19, served: 28 },
+  { label: '1p', wait: 11, served: 18 },
+  { label: '2p', wait: 14, served: 25 },
+  { label: '3p', wait: 22, served: 34 },
+  { label: '4p', wait: 17, served: 29 },
+  { label: '5p', wait: 9, served: 20 },
+  { label: '6p', wait: 6, served: 12 },
+];
+
+export const InteractiveWaitChart = ({ compact = false }) => {
+  const [hoveredIdx, setHoveredIdx] = useState(2);
+  const maxVal = 36;
+  const active = CHART_DATA[hoveredIdx] || CHART_DATA[0];
+
+  return (
+    <div className="w-full">
+      {/* Live tooltip header */}
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            {active.label} traffic snapshot
+          </div>
+          <div className="flex items-baseline gap-2.5 mt-0.5">
+            <span className="text-2xl font-bold tracking-tight tabular-nums text-[#09090B] dark:text-white">
+              {active.served}
+            </span>
+            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              served · ~{active.wait}m avg wait
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-sm bg-[#10B981]" />
+            Served
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-sm bg-[#FF5A1F]" />
+            Wait
+          </span>
+        </div>
+      </div>
+
+      {/* Pure animated bar chart */}
+      <div className={`grid grid-cols-10 gap-1.5 sm:gap-2 items-end ${compact ? 'h-28' : 'h-36'}`}>
+        {CHART_DATA.map((d, idx) => {
+          const isActive = idx === hoveredIdx;
+          const servedPct = Math.round((d.served / maxVal) * 100);
+          const waitPct = Math.round((d.wait / maxVal) * 100);
+
+          return (
+            <button
+              key={d.label}
+              type="button"
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onFocus={() => setHoveredIdx(idx)}
+              onClick={() => setHoveredIdx(idx)}
+              className="group relative flex flex-col items-center justify-end h-full gap-1 focus:outline-none cursor-pointer"
+            >
+              <div className="w-full h-full flex items-end justify-center gap-[3px]">
+                <motion.div
+                  initial={{ height: 0 }}
+                  whileInView={{ height: `${servedPct}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.65, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  className={`w-1/2 rounded-t-md transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-[#10B981]'
+                      : 'bg-zinc-200 dark:bg-zinc-800 group-hover:bg-[#10B981]/60'
+                  }`}
+                />
+                <motion.div
+                  initial={{ height: 0 }}
+                  whileInView={{ height: `${waitPct}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.65, delay: idx * 0.04 + 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className={`w-1/2 rounded-t-md transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-[#FF5A1F]'
+                      : 'bg-zinc-300/80 dark:bg-zinc-700 group-hover:bg-[#FF5A1F]/60'
+                  }`}
+                />
+              </div>
+              <span
+                className={`text-[10px] font-mono transition-colors ${
+                  isActive
+                    ? 'text-[#09090B] dark:text-white font-semibold'
+                    : 'text-zinc-400 dark:text-zinc-500'
+                }`}
+              >
+                {d.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

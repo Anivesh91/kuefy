@@ -6,15 +6,9 @@ import { JoinQueueModal } from '../../components/customer/JoinQueueModal';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
+import { BorderBeamContainer, ShimmerButton, LiveSignalDot } from '../../components/ui/kuefy-primitives';
 import { useSocket } from '../../context/SocketContext';
-import {
-  Building2,
-  ArrowLeft,
-  ArrowRight,
-  AlertCircle,
-  Clock,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertCircle, Clock, Users, Building2 } from 'lucide-react';
 
 export const ServiceQueuePage = () => {
   const { serviceId } = useParams();
@@ -46,34 +40,19 @@ export const ServiceQueuePage = () => {
   useEffect(() => {
     fetchData();
     joinServiceRoom(serviceId);
-
-    return () => {
-      leaveServiceRoom(serviceId);
-    };
+    return () => leaveServiceRoom(serviceId);
   }, [serviceId]);
 
-  // Live Socket.IO Updates
   useEffect(() => {
     if (!socket) return;
-
-    const handleQueueUpdated = (payload) => {
-      if (!payload?.serviceId || payload.serviceId === serviceId) {
-        fetchData();
-      }
+    const handleSync = (payload) => {
+      if (!payload?.serviceId || payload.serviceId === serviceId) fetchData();
     };
-
-    const handleStatusChanged = (payload) => {
-      if (!payload?.serviceId || payload.serviceId === serviceId) {
-        fetchData();
-      }
-    };
-
-    socket.on('queue:updated', handleQueueUpdated);
-    socket.on('queue:statusChanged', handleStatusChanged);
-
+    socket.on('queue:updated', handleSync);
+    socket.on('queue:statusChanged', handleSync);
     return () => {
-      socket.off('queue:updated', handleQueueUpdated);
-      socket.off('queue:statusChanged', handleStatusChanged);
+      socket.off('queue:updated', handleSync);
+      socket.off('queue:statusChanged', handleSync);
     };
   }, [socket, serviceId]);
 
@@ -87,13 +66,15 @@ export const ServiceQueuePage = () => {
 
   if (error || !service) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center">
+      <div className="max-w-md mx-auto px-4 py-20 text-center">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-        <h2 className="font-serif text-2xl font-normal text-[#1A231E] dark:text-white">Service Not Found</h2>
-        <p className="text-xs text-[#59665F] dark:text-stone-400 mt-2">{error || 'This service is inactive or not found.'}</p>
+        <h2 className="text-2xl font-bold text-[#09090B] dark:text-white">Service Not Found</h2>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
+          {error || 'This service is inactive or not found.'}
+        </p>
         <Link
           to="/customer"
-          className="inline-block mt-6 px-5 py-2.5 bg-[#184E38] hover:bg-[#123E2C] text-white text-xs font-semibold rounded-xl shadow-xs transition-all"
+          className="inline-flex mt-6 px-5 py-2.5 bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] text-xs font-semibold rounded-full"
         >
           Browse All Queues
         </Link>
@@ -108,11 +89,10 @@ export const ServiceQueuePage = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      {/* Back button */}
       {service.organizationId?.slug ? (
         <Link
           to={`/customer/organizations/${service.organizationId.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#59665F] dark:text-stone-400 hover:text-[#184E38] dark:hover:text-[#A7D7BC] mb-6 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to {service.organizationId.name || 'Organization'}</span>
@@ -120,84 +100,87 @@ export const ServiceQueuePage = () => {
       ) : (
         <Link
           to="/customer"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#59665F] dark:text-stone-400 hover:text-[#184E38] dark:hover:text-[#A7D7BC] mb-6 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Directory</span>
         </Link>
       )}
 
-      {/* Main Service Card */}
-      <div className="bg-white dark:bg-stone-900 rounded-[32px] p-8 sm:p-10 border border-stone-200/80 dark:border-stone-800 shadow-soft-float transition-colors duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/60 dark:border-stone-800 pb-6">
+      <BorderBeamContainer
+        subtle={!isOpen}
+        duration={8}
+        radius="rounded-3xl"
+        innerClassName="bg-white dark:bg-[#111114] p-7 sm:p-10 shadow-card"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-zinc-200/70 dark:border-white/[0.08]">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-xs font-bold px-2.5 py-1 bg-[#FAF8F3] dark:bg-stone-800 text-[#184E38] dark:text-[#A7D7BC] rounded-lg border border-stone-200 dark:border-stone-700">
-                Prefix: {service.ticketPrefix}
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="px-2.5 py-1 text-xs font-mono font-bold bg-[#09090B] text-white dark:bg-white dark:text-[#09090B] rounded-lg">
+                {service.ticketPrefix}
               </span>
-              <Badge status={isOpen ? 'OPEN' : 'CLOSED'} size="md" />
+              {service.organizationId?.name && (
+                <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  <Building2 className="w-3.5 h-3.5" />
+                  {service.organizationId.name}
+                </span>
+              )}
             </div>
-            <h1 className="font-serif text-3xl font-normal text-[#1A231E] dark:text-white">
+            <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#09090B] dark:text-white">
               {service.name}
             </h1>
-            {service.organizationId?.name && (
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#59665F] dark:text-stone-400 mt-1">
-                <Building2 className="w-3.5 h-3.5 text-[#184E38] dark:text-[#A7D7BC]" />
-                <span>{service.organizationId.name}</span>
-              </div>
+            {service.description && (
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">{service.description}</p>
             )}
           </div>
+
+          <Badge status={isOpen ? 'OPEN' : 'CLOSED'} size="lg" />
         </div>
 
-        {service.description && (
-          <p className="text-sm text-[#59665F] dark:text-stone-300 my-6 leading-relaxed">
-            {service.description}
-          </p>
+        {/* Live Metrics */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-7">
+          <div className="rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.08] p-6">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <Users className="w-4 h-4 text-emerald-500" />
+              Waiting Now
+            </div>
+            <div className="text-5xl font-mono font-bold tabular-nums text-[#09090B] dark:text-white mt-2">
+              {waitingCount}
+            </div>
+            <div className="text-xs text-zinc-500 mt-1">People ahead in FIFO queue</div>
+          </div>
+
+          <div className="rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.08] p-6">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <Clock className="w-4 h-4 text-[#FF5A1F]" />
+              Estimated Wait
+            </div>
+            <div className="text-5xl font-mono font-bold tabular-nums text-[#09090B] dark:text-white mt-2">
+              {waitingCount > 0 ? `${estWait}m` : '0m'}
+            </div>
+            <div className="text-xs text-zinc-500 mt-1">Avg ~{avgTime}m per guest</div>
+          </div>
+        </div>
+
+        {isOpen ? (
+          <ShimmerButton
+            onClick={() => setIsJoinModalOpen(true)}
+            className="w-full !rounded-2xl !py-4 !text-base"
+          >
+            <span>Join This Queue Now</span>
+            <ArrowRight className="w-4 h-4" />
+          </ShimmerButton>
+        ) : (
+          <Button variant="secondary" disabled className="w-full py-4 opacity-60">
+            Queue Currently Closed
+          </Button>
         )}
 
-        {/* Live Metrics Bento */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 my-8 p-5 bg-[#FAF8F3] dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-800 text-center">
-          <div>
-            <div className="text-[10px] font-bold text-[#59665F] dark:text-stone-400 uppercase tracking-wider flex items-center justify-center gap-1">
-              <Users className="w-3.5 h-3.5 text-[#184E38] dark:text-[#A7D7BC]" />
-              <span>Waiting</span>
-            </div>
-            <div className="font-serif text-3xl font-normal text-[#1A231E] dark:text-white mt-1">{waitingCount}</div>
-          </div>
-          <div>
-            <div className="text-[10px] font-bold text-[#59665F] dark:text-stone-400 uppercase tracking-wider flex items-center justify-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#F8A084]" />
-              <span>Est. Wait</span>
-            </div>
-            <div className="font-serif text-3xl font-normal text-[#184E38] dark:text-[#A7D7BC] mt-1">
-              {waitingCount > 0 ? `~${estWait}m` : '0m'}
-            </div>
-          </div>
-          <div className="col-span-2 sm:col-span-1">
-            <div className="text-[10px] font-bold text-[#59665F] dark:text-stone-400 uppercase tracking-wider">Turn Avg</div>
-            <div className="font-serif text-3xl font-normal text-[#1A231E] dark:text-white mt-1">{avgTime}m</div>
-          </div>
+        <div className="mt-5 flex items-center justify-center gap-2 text-[11px] font-mono text-zinc-400">
+          <LiveSignalDot color={isOpen ? 'emerald' : 'zinc'} size="sm" pulse={isOpen} />
+          <span>Updates automatically via WebSocket</span>
         </div>
-
-        {/* Join CTA */}
-        <div className="pt-2">
-          {isOpen ? (
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full py-4 text-base"
-              onClick={() => setIsJoinModalOpen(true)}
-            >
-              <span>Join Virtual Queue Now</span>
-              <ArrowRight className="w-5 h-5 ml-1.5" />
-            </Button>
-          ) : (
-            <div className="p-4 bg-stone-100 dark:bg-stone-800 rounded-2xl text-center text-xs text-stone-500 font-medium">
-              This service queue is currently CLOSED. Please check back when the operator opens it.
-            </div>
-          )}
-        </div>
-      </div>
+      </BorderBeamContainer>
 
       <JoinQueueModal
         isOpen={isJoinModalOpen}

@@ -7,9 +7,9 @@ import { Sidebar } from '../../components/owner/Sidebar';
 import { QueueControlPanel } from '../../components/owner/QueueControlPanel';
 import { WaitingCustomerList } from '../../components/owner/WaitingCustomerList';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
+import { QrStandeeModal } from '../../components/owner/QrStandeeModal';
 import { useSocket } from '../../context/SocketContext';
 import { ArrowLeft, AlertCircle, QrCode } from 'lucide-react';
-import { QrStandeeModal } from '../../components/owner/QrStandeeModal';
 
 export const QueueConsolePage = () => {
   const { serviceId } = useParams();
@@ -32,7 +32,6 @@ export const QueueConsolePage = () => {
         queueApi.getManage(serviceId),
         orgApi.getMe(),
       ]);
-
       const data = res?.data;
       setService(data?.service || null);
       setQueue(data?.queue || null);
@@ -49,50 +48,33 @@ export const QueueConsolePage = () => {
   useEffect(() => {
     fetchManageData();
     joinServiceRoom(serviceId);
-
-    return () => {
-      leaveServiceRoom(serviceId);
-    };
+    return () => leaveServiceRoom(serviceId);
   }, [serviceId]);
 
-  // Real-time Socket.IO sync
   useEffect(() => {
     if (!socket) return;
-
     const handleSync = (payload) => {
-      if (!payload?.serviceId || payload.serviceId === serviceId) {
-        fetchManageData();
-      }
+      if (!payload?.serviceId || payload.serviceId === serviceId) fetchManageData();
     };
-
-    socket.on('queue:updated', handleSync);
-    socket.on('queue:statusChanged', handleSync);
-    socket.on('ticket:called', handleSync);
-    socket.on('ticket:serving', handleSync);
-    socket.on('ticket:completed', handleSync);
-    socket.on('ticket:cancelled', handleSync);
-    socket.on('ticket:noShow', handleSync);
-
-    return () => {
-      socket.off('queue:updated', handleSync);
-      socket.off('queue:statusChanged', handleSync);
-      socket.off('ticket:called', handleSync);
-      socket.off('ticket:serving', handleSync);
-      socket.off('ticket:completed', handleSync);
-      socket.off('ticket:cancelled', handleSync);
-      socket.off('ticket:noShow', handleSync);
-    };
+    const events = [
+      'queue:updated',
+      'queue:statusChanged',
+      'ticket:called',
+      'ticket:serving',
+      'ticket:completed',
+      'ticket:cancelled',
+      'ticket:noShow',
+    ];
+    events.forEach((evt) => socket.on(evt, handleSync));
+    return () => events.forEach((evt) => socket.off(evt, handleSync));
   }, [socket, serviceId]);
 
   const handleToggleQueue = async () => {
     try {
       setActionLoading('toggleQueue');
       const isOpen = queue?.status === 'OPEN';
-      if (isOpen) {
-        await queueApi.close(serviceId);
-      } else {
-        await queueApi.open(serviceId);
-      }
+      if (isOpen) await queueApi.close(serviceId);
+      else await queueApi.open(serviceId);
       await fetchManageData();
     } catch (err) {
       alert(err.message || 'Failed to toggle queue.');
@@ -104,9 +86,9 @@ export const QueueConsolePage = () => {
   const handleResetSequence = async () => {
     const prefix = service?.ticketPrefix || 'A';
     const confirmMsg =
-      `Are you sure you want to reset the ticket sequence for ${service?.name || 'this service'} to #${prefix}-001?\n\n` +
-      `• All existing completed customer records remain safely stored in history.\n` +
-      `• The next guest who joins will receive ticket #${prefix}-001 for today.`;
+      `Reset the ticket sequence for ${service?.name || 'this service'} to #${prefix}-001?\n\n` +
+      `• Existing completed records remain stored in history.\n` +
+      `• The next guest receives ticket #${prefix}-001.`;
     if (!window.confirm(confirmMsg)) return;
 
     try {
@@ -157,9 +139,7 @@ export const QueueConsolePage = () => {
   };
 
   const handleNoShow = async (ticketId) => {
-    if (!window.confirm('Are you sure you want to mark this customer as NO SHOW?')) {
-      return;
-    }
+    if (!window.confirm('Mark this customer as NO SHOW?')) return;
     try {
       setActionLoading('markNoShow');
       await ticketApi.markNoShow(ticketId);
@@ -173,12 +153,12 @@ export const QueueConsolePage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] bg-[#F5F2EB] dark:bg-[#131B17]">
-        <div className="w-64 hidden md:block bg-white dark:bg-stone-900 border-r border-stone-200 dark:border-stone-800 p-4">
+      <div className="flex flex-col md:flex-row min-h-[calc(100vh-5rem)]">
+        <div className="w-64 hidden md:block bg-white dark:bg-[#0D0D10] border-r border-zinc-200/80 dark:border-white/[0.08] p-5">
           <LoadingSkeleton lines={4} />
         </div>
         <div className="flex-1 p-8">
-          <LoadingSkeleton lines={8} />
+          <LoadingSkeleton lines={7} />
         </div>
       </div>
     );
@@ -186,13 +166,15 @@ export const QueueConsolePage = () => {
 
   if (error || !service) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center">
+      <div className="max-w-md mx-auto px-4 py-20 text-center">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-        <h2 className="font-serif text-2xl font-normal text-[#1A231E] dark:text-white">Queue Not Found</h2>
-        <p className="text-xs text-[#59665F] dark:text-stone-400 mt-2">{error || 'Could not load service queue.'}</p>
+        <h2 className="text-2xl font-bold text-[#09090B] dark:text-white">Queue Not Found</h2>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
+          {error || 'Could not load service queue.'}
+        </p>
         <Link
           to="/organization/dashboard"
-          className="inline-block mt-6 px-5 py-2.5 bg-[#184E38] hover:bg-[#123E2C] text-white text-xs font-semibold rounded-xl shadow-xs transition-all"
+          className="inline-flex mt-6 px-5 py-2.5 bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] text-xs font-semibold rounded-full"
         >
           Return to Dashboard
         </Link>
@@ -201,34 +183,32 @@ export const QueueConsolePage = () => {
   }
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[calc(100vh-4rem)] bg-[#F5F2EB] text-[#1C2520] dark:bg-[#131B17] dark:text-[#E8EFEA] transition-colors duration-200">
+    <div className="flex flex-col md:flex-row min-h-[calc(100vh-5rem)]">
       <Sidebar organization={organization} />
 
-      <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-6xl">
-        {/* Navigation Breadcrumb & Actions */}
-        <div className="flex items-center justify-between gap-4 mb-6">
+      <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-6xl w-full">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <Link
             to="/organization/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#59665F] dark:text-stone-400 hover:text-[#184E38] dark:hover:text-[#A7D7BC] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Command Dashboard</span>
+            <span>Back to Command Center</span>
           </Link>
 
           {organization && (
             <button
               type="button"
               onClick={() => setShowQrModal(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FAF7F2] dark:bg-stone-800 text-[#184E38] dark:text-[#A7D7BC] border border-[#DED7C9] dark:border-stone-700 hover:border-[#184E38] text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-95"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-[#111114] text-[#09090B] dark:text-white border border-zinc-200 dark:border-white/10 text-xs font-semibold rounded-full hover:border-zinc-400 transition-all cursor-pointer"
             >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>Counter QR Standee</span>
+              <QrCode className="w-3.5 h-3.5 text-emerald-500" />
+              <span>QR Standee</span>
             </button>
           )}
         </div>
 
-        {/* Live Operational Console */}
-        <div className="space-y-8">
+        <div className="space-y-6">
           <QueueControlPanel
             service={service}
             queue={queue}
@@ -242,18 +222,13 @@ export const QueueConsolePage = () => {
             onNoShow={handleNoShow}
             actionLoading={actionLoading}
           />
-
-          {/* Real-time Waiting List */}
-          <div>
-            <WaitingCustomerList
-              waitingTickets={waitingTickets}
-              avgServiceTime={service.averageServiceTime || 10}
-            />
-          </div>
+          <WaitingCustomerList
+            waitingTickets={waitingTickets}
+            avgServiceTime={service.averageServiceTime || 10}
+          />
         </div>
       </main>
 
-      {/* Counter QR Standee & Poster Modal */}
       <QrStandeeModal
         isOpen={showQrModal}
         onClose={() => setShowQrModal(false)}
