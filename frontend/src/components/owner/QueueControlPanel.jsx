@@ -198,7 +198,7 @@ export const QueueControlPanel = ({
 
             {!hasActiveCurrent && (
               <div className="w-full text-center text-[11px] font-mono text-zinc-400">
-                READY TO DISPATCH NEXT FIFO TICKET
+                READY TO CALL NEXT GUEST
               </div>
             )}
           </div>
@@ -255,7 +255,7 @@ export const QueueControlPanel = ({
             >
               <PhoneCall className="w-4 h-4" />
               <span>
-                {actionLoading === 'callNext' ? 'Calling...' : 'Call Next Customer (FIFO)'}
+                {actionLoading === 'callNext' ? 'Calling...' : 'Call Next Customer'}
               </span>
             </ShimmerButton>
           </div>

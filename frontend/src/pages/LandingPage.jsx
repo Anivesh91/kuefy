@@ -254,12 +254,12 @@ export const LandingPage = () => {
               </div>
 
               <div className="hidden sm:flex items-center gap-2.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                <span>0s setup</span>
+                <span>No app needed</span>
                 <span className="text-zinc-300 dark:text-zinc-700">·</span>
-                <span>FIFO fair</span>
+                <span>Fair order</span>
                 <span className="text-zinc-300 dark:text-zinc-700">·</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                  &lt;50ms
+                  Live updates
                 </span>
               </div>
             </BlurFade>
@@ -405,7 +405,7 @@ export const LandingPage = () => {
               <div className="relative z-10 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
                 <span className="inline-flex items-center gap-1.5">
                   <Radio className="w-3.5 h-3.5 text-emerald-400" />
-                  Socket.IO live broadcast
+                  Updates live on your phone
                 </span>
                 <button
                   type="button"
@@ -440,10 +440,10 @@ export const LandingPage = () => {
               <div className="mt-6 pt-5 border-t border-zinc-200/70 dark:border-white/[0.07] grid grid-cols-3 gap-3 text-center">
                 <div>
                   <div className="text-xl font-bold tabular-nums text-[#09090B] dark:text-white">
-                    <AnimatedCounter value={0} suffix="s" />
+                    <AnimatedCounter value={0} />
                   </div>
                   <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
-                    App setup
+                    Downloads
                   </div>
                 </div>
                 <div>
@@ -451,15 +451,15 @@ export const LandingPage = () => {
                     <AnimatedCounter value={100} suffix="%" />
                   </div>
                   <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
-                    FIFO fair
+                    Fair order
                   </div>
                 </div>
                 <div>
                   <div className="text-xl font-bold tabular-nums text-[#09090B] dark:text-white">
-                    &lt;<AnimatedCounter value={50} suffix="ms" />
+                    <AnimatedCounter value={5} suffix="s" />
                   </div>
                   <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
-                    Sync ping
+                    To join
                   </div>
                 </div>
               </div>
@@ -495,10 +495,10 @@ export const LandingPage = () => {
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <BlurFade className="max-w-2xl mb-12">
           <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400 mb-3">
-            Built for speed & calm
+            Simple for everyone
           </div>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#09090B] dark:text-white leading-[1.08]">
-            Everything a physical queue needs to run effortlessly.
+            Waiting in line, finally made easy.
           </h2>
         </BlurFade>
 
@@ -512,10 +512,10 @@ export const LandingPage = () => {
                     <QrCode className="w-5 h-5" />
                   </div>
                   <h3 className="text-xl font-semibold tracking-tight text-[#09090B] dark:text-white">
-                    Printable QR Counter Standees
+                    Scan Once, Join the Line
                   </h3>
                   <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                    Auto-generate crisp table standees and wall posters in one click. Walk-in guests scan with any phone camera and get a live ticket in under 5 seconds — no downloads, no passwords.
+                    Place a ready-to-print QR card at your counter or door. Customers scan with their phone camera and get a ticket in 5 seconds — no downloads, no passwords.
                   </p>
                 </div>
 
@@ -539,7 +539,7 @@ export const LandingPage = () => {
               </div>
 
               <div className="mt-6 pt-5 border-t border-zinc-100 dark:border-white/[0.06] flex flex-wrap gap-2">
-                {['4×6 Table Standee', 'A4 Wall Poster', 'PNG Export', 'Instant Print'].map((tag) => (
+                {['Table Standee', 'Wall Poster', 'Save as Image', 'Print Ready'].map((tag) => (
                   <span
                     key={tag}
                     className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.05] text-[11px] font-mono text-zinc-600 dark:text-zinc-400"
@@ -551,7 +551,7 @@ export const LandingPage = () => {
             </SpotlightCard>
           </BlurFade>
 
-          {/* Card 2: Web Audio Chime (2 cols) */}
+          {/* Card 2: Gentle Sound Alert (2 cols) */}
           <BlurFade delay={0.1} className="md:col-span-2">
             <SpotlightCard
               spotlightColor="rgba(255, 90, 31, 0.14)"
@@ -562,10 +562,10 @@ export const LandingPage = () => {
                   <Volume2 className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white">
-                  Airport Turn Chime
+                  Gentle Sound Alert
                 </h3>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Zero-latency harmonic audio alert + lock-screen push notification the instant you’re called.
+                  Your phone rings with a clear chime and notification the moment it’s your turn — no need to stare at the screen.
                 </p>
               </div>
               <button
@@ -579,7 +579,7 @@ export const LandingPage = () => {
             </SpotlightCard>
           </BlurFade>
 
-          {/* Card 3: Zero App Install (2 cols) */}
+          {/* Card 3: No App to Download (2 cols) */}
           <BlurFade delay={0.15} className="md:col-span-2">
             <SpotlightCard className="h-full p-7 flex flex-col justify-between">
               <div>
@@ -587,20 +587,20 @@ export const LandingPage = () => {
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white">
-                  Zero-App Experience
+                  No App to Download
                 </h3>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Works smoothly in any mobile browser. Recover active tickets anytime using just your phone number.
+                  Opens right in your phone browser. Closed the tab by mistake? Pull your ticket back anytime with your phone number.
                 </p>
               </div>
               <div className="mt-5 flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>iOS & Android web ready</span>
+                <span>Works on any smartphone</span>
               </div>
             </SpotlightCard>
           </BlurFade>
 
-          {/* Card 4: Live Socket Sync (2 cols) */}
+          {/* Card 4: Updates Without Refreshing (2 cols) */}
           <BlurFade delay={0.2} className="md:col-span-2">
             <SpotlightCard className="h-full p-7 flex flex-col justify-between">
               <div>
@@ -608,20 +608,20 @@ export const LandingPage = () => {
                   <Zap className="w-5 h-5 text-emerald-400" />
                 </div>
                 <h3 className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white">
-                  Instant WebSocket Sync
+                  Updates On Its Own
                 </h3>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Every call, serve, and queue toggle updates customer screens and operator desks live without refreshing.
+                  Every time the counter calls the next guest, your turn number and wait time update live — no need to refresh.
                 </p>
               </div>
               <div className="mt-5 flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
                 <LiveSignalDot color="emerald" size="sm" />
-                <span>Persistent bi-directional stream</span>
+                <span>Always live & accurate</span>
               </div>
             </SpotlightCard>
           </BlurFade>
 
-          {/* Card 5: Fair FIFO Dispatch (2 cols) */}
+          {/* Card 5: First Come, First Served (2 cols) */}
           <BlurFade delay={0.25} className="md:col-span-2">
             <SpotlightCard className="h-full p-7 flex flex-col justify-between">
               <div>
@@ -629,15 +629,15 @@ export const LandingPage = () => {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white">
-                  Strict FIFO Fairness
+                  First Come, First Served
                 </h3>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Transparent sequential ticket numbering with one-click daily counter reset while preserving full history.
+                  Everyone gets a numbered ticket in exact order so nobody cuts the line. Owners can restart from #1 every morning.
                 </p>
               </div>
               <div className="mt-5 flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
                 <Clock className="w-3.5 h-3.5" />
-                <span>Dynamic ETA per counter</span>
+                <span>Clear wait time estimate</span>
               </div>
             </SpotlightCard>
           </BlurFade>

@@ -147,7 +147,7 @@ export const ServiceQueuePage = () => {
             <div className="text-5xl font-mono font-bold tabular-nums text-[#09090B] dark:text-white mt-2">
               {waitingCount}
             </div>
-            <div className="text-xs text-zinc-500 mt-1">People ahead in FIFO queue</div>
+            <div className="text-xs text-zinc-500 mt-1">People ahead of you</div>
           </div>
 
           <div className="rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.08] p-6">
@@ -178,7 +178,7 @@ export const ServiceQueuePage = () => {
 
         <div className="mt-5 flex items-center justify-center gap-2 text-[11px] font-mono text-zinc-400">
           <LiveSignalDot color={isOpen ? 'emerald' : 'zinc'} size="sm" pulse={isOpen} />
-          <span>Updates automatically via WebSocket</span>
+          <span>Updates automatically — no refresh needed</span>
         </div>
       </BorderBeamContainer>
 

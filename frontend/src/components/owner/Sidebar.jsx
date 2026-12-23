@@ -62,7 +62,7 @@ export const Sidebar = ({ organization }) => {
         <LiveSignalDot color="emerald" size="sm" />
         <div>
           <div className="text-[11px] font-mono font-semibold">Live Dispatch Active</div>
-          <div className="text-[10px] opacity-80">Socket.IO sync online</div>
+          <div className="text-[10px] opacity-80">Live updates turned on</div>
         </div>
       </div>
     </aside>

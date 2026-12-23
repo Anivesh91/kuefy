@@ -11,7 +11,7 @@ export const WaitingCustomerList = ({ waitingTickets, avgServiceTime = 10 }) => 
         </div>
         <h4 className="text-base font-semibold text-[#09090B] dark:text-white">No Guests Waiting</h4>
         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
-          New remote entries will stream here automatically in strict FIFO order.
+          When guests join online, they’ll show up here in exact order.
         </p>
       </div>
     );
@@ -32,7 +32,7 @@ export const WaitingCustomerList = ({ waitingTickets, avgServiceTime = 10 }) => 
           </h3>
         </div>
         <span className="text-[10px] font-mono uppercase font-semibold tracking-wider text-zinc-500">
-          FIFO Order
+          First Come, First Served
         </span>
       </div>
 
