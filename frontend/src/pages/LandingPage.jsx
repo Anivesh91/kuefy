@@ -132,7 +132,7 @@ export const LandingPage = () => {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.16),transparent_68%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.14),transparent_68%)] blur-2xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[1040px] h-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.16),transparent)] dark:bg-[radial-gradient(closest-side,rgba(16,185,129,0.14),transparent)]"
       />
 
       {/* -------------------------------------------------------------------- */}
@@ -275,7 +275,7 @@ export const LandingPage = () => {
               {/* Inner subtle radial glow */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl"
+                className="pointer-events-none absolute -top-36 -right-36 w-[420px] h-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.18),transparent)]"
               />
 
               <div className="relative z-10">
@@ -711,7 +711,7 @@ export const LandingPage = () => {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-32 right-0 w-[520px] h-[360px] rounded-full bg-emerald-500/20 blur-3xl"
+              className="pointer-events-none absolute -bottom-48 -right-20 w-[700px] h-[500px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]"
             />
 
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">

@@ -169,17 +169,17 @@ export const SpotlightCard = ({ children, className = '', spotlightColor = 'rgba
 export const BlurFade = ({
   children,
   delay = 0,
-  duration = 0.52,
-  yOffset = 28,
+  duration = 0.42,
+  yOffset = 24,
   once = false,
   className = '',
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: yOffset, filter: 'blur(4px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once, amount: 'some' }}
-      transition={{ duration, delay: Math.min(delay, 0.28), ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration, delay: Math.min(delay, 0.16), ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -304,10 +304,11 @@ export const InteractiveWaitChart = ({ compact = false }) => {
             >
               <div className="w-full h-full flex items-end justify-center gap-[3px]">
                 <motion.div
-                  initial={{ height: 0 }}
-                  whileInView={{ height: `${servedPct}%` }}
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
                   viewport={{ once: false, amount: 'some' }}
-                  transition={{ duration: 0.65, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.55, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ height: `${servedPct}%`, transformOrigin: 'bottom' }}
                   className={`w-1/2 rounded-t-md transition-colors duration-200 ${
                     isActive
                       ? 'bg-[#10B981]'
@@ -315,10 +316,11 @@ export const InteractiveWaitChart = ({ compact = false }) => {
                   }`}
                 />
                 <motion.div
-                  initial={{ height: 0 }}
-                  whileInView={{ height: `${waitPct}%` }}
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
                   viewport={{ once: false, amount: 'some' }}
-                  transition={{ duration: 0.65, delay: idx * 0.04 + 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.55, delay: idx * 0.03 + 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ height: `${waitPct}%`, transformOrigin: 'bottom' }}
                   className={`w-1/2 rounded-t-md transition-colors duration-200 ${
                     isActive
                       ? 'bg-[#FF5A1F]'

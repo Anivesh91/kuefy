@@ -202,13 +202,13 @@ export const QueueCrowdView = ({ className = '' }) => {
       />
       <motion.div
         aria-hidden="true"
-        animate={{ scale: [1, 1.07, 1], opacity: [0.16, 0.24, 0.16] }}
+        animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.85, 0.55] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute right-[8%] bottom-[-60px] w-[420px] h-[320px] rounded-full bg-emerald-500/25 blur-[90px]"
+        className="pointer-events-none absolute right-[2%] bottom-[-110px] w-[580px] h-[440px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-[10%] bottom-[-80px] w-[360px] h-[240px] rounded-full bg-zinc-400/15 dark:bg-emerald-400/[0.06] blur-[90px]"
+        className="pointer-events-none absolute left-[4%] bottom-[-120px] w-[500px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(113,113,122,0.14),transparent)] dark:bg-[radial-gradient(closest-side,rgba(52,211,153,0.08),transparent)]"
       />
 
       {/* Side & top blend gradients */}
@@ -256,7 +256,7 @@ export const QueueCrowdView = ({ className = '' }) => {
               left: `${bg.leftPct}%`,
               height: `${Math.round(170 * bg.scale)}px`,
             }}
-            className="absolute bottom-0 w-auto object-contain object-bottom opacity-[0.14] dark:opacity-[0.16] blur-[1.6px] grayscale dark:invert"
+            className="absolute bottom-0 w-auto object-contain object-bottom opacity-[0.11] dark:opacity-[0.13] grayscale dark:invert"
           />
         ))}
       </div>
@@ -450,12 +450,12 @@ export const QueueCrowdView = ({ className = '' }) => {
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
-                    className={`h-[185px] sm:h-[220px] w-auto object-contain object-bottom transition-all duration-300 ${
+                    className={`h-[185px] sm:h-[220px] w-auto object-contain object-bottom transition-transform duration-300 ${
                       isCalling
-                        ? 'dark:invert-[0.96] drop-shadow-[0_0_16px_rgba(255,90,31,0.45)]'
+                        ? 'dark:invert-[0.96] drop-shadow-[0_0_14px_rgba(255,90,31,0.42)]'
                         : isServed
-                        ? 'dark:invert-[0.96] drop-shadow-[0_0_16px_rgba(16,185,129,0.5)]'
-                        : 'dark:invert-[0.94] drop-shadow-[0_8px_18px_rgba(9,9,11,0.08)]'
+                        ? 'dark:invert-[0.96] drop-shadow-[0_0_14px_rgba(16,185,129,0.45)]'
+                        : 'dark:invert-[0.94]'
                     }`}
                   />
                 </div>

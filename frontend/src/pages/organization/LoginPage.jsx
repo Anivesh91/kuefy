@@ -175,9 +175,9 @@ export const LoginPage = ({ initialMode }) => {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute inset-0 bg-dot-grid opacity-70 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_35%,transparent_100%)]" />
         <motion.div
-          animate={{ scale: [1, 1.08, 1], opacity: [0.16, 0.24, 0.16] }}
+          animate={{ scale: [1, 1.08, 1], opacity: [0.65, 1, 0.65] }}
           transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-emerald-500/20 blur-[120px]"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.2),transparent)]"
         />
       </div>
 
