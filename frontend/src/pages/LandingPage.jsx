@@ -128,11 +128,11 @@ export const LandingPage = () => {
       {/* Subtle architectural dot grid & ambient top glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] bg-dot-grid [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_55%,transparent_100%)] opacity-80"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[860px] bg-dot-grid [mask-image:radial-gradient(ellipse_85%_75%_at_50%_0%,#000_50%,transparent_100%)] opacity-80"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[1040px] h-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.16),transparent)] dark:bg-[radial-gradient(closest-side,rgba(16,185,129,0.14),transparent)]"
+        className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 w-[1240px] h-[740px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.16),rgba(16,185,129,0.06)_48%,transparent_100%)] dark:bg-[radial-gradient(closest-side,rgba(16,185,129,0.15),rgba(16,185,129,0.05)_50%,transparent_100%)]"
       />
 
       {/* -------------------------------------------------------------------- */}
@@ -253,9 +253,9 @@ export const LandingPage = () => {
       </section>
 
       {/* -------------------------------------------------------------------- */}
-      {/* 1B. LIVE OPEN PEEPS CROWD VIEW (visible above the fold!)             */}
+      {/* 1B. LIVE FULL-BODY QUEUE VIEW (seamless top & bottom blend!)         */}
       {/* -------------------------------------------------------------------- */}
-      <section className="relative w-full border-b border-zinc-200/70 dark:border-white/[0.06]">
+      <section className="relative w-full">
         <QueueCrowdView />
       </section>
 

@@ -7,6 +7,7 @@ const applyThemeClass = (nextTheme) => {
   const root = document.documentElement;
   const isDark = nextTheme === 'dark';
   root.classList.toggle('dark', isDark);
+  root.style.colorScheme = isDark ? 'dark' : 'light';
   document.body.classList.toggle('dark', isDark);
 };
 

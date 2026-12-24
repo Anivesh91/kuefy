@@ -5,7 +5,12 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
     @apply antialiased;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {

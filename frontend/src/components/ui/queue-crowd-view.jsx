@@ -179,7 +179,7 @@ export const QueueCrowdView = ({ className = '' }) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect || !rect.width) return;
     const norm = (e.clientX - rect.left) / rect.width - 0.5;
-    setParallaxX(norm * 20);
+    setParallaxX(norm * 72);
   };
 
   /* Responsive horizontal slot positions inside the dedicated lane left of the Counter */
@@ -193,13 +193,9 @@ export const QueueCrowdView = ({ className = '' }) => {
       ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setParallaxX(0)}
-      className={`relative w-full h-[360px] sm:h-[400px] overflow-hidden select-none bg-[#F8F9FA] dark:bg-[#09090B] transition-colors duration-200 ${className}`}
+      className={`relative w-full h-[360px] sm:h-[400px] overflow-hidden select-none bg-transparent ${className}`}
     >
-      {/* Ambient architectural dot-grid + soft emerald/orange aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-dot-grid opacity-60 [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%,black_100%)]"
-      />
+      {/* Ambient emerald aura — seamlessly shares the hero's continuous grid & background */}
       <motion.div
         aria-hidden="true"
         animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.85, 0.55] }}
@@ -208,14 +204,10 @@ export const QueueCrowdView = ({ className = '' }) => {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-[4%] bottom-[-120px] w-[500px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(113,113,122,0.14),transparent)] dark:bg-[radial-gradient(closest-side,rgba(52,211,153,0.08),transparent)]"
+        className="pointer-events-none absolute left-[4%] bottom-[-120px] w-[500px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(113,113,122,0.12),transparent)] dark:bg-[radial-gradient(closest-side,rgba(52,211,153,0.08),transparent)]"
       />
 
-      {/* Side & top blend gradients */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-16 z-20 bg-gradient-to-b from-[#F8F9FA] dark:from-[#09090B] to-transparent"
-      />
+      {/* Soft left edge fade for walking sprites only */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 z-20 bg-gradient-to-r from-[#F8F9FA] dark:from-[#09090B] to-transparent"
@@ -235,23 +227,21 @@ export const QueueCrowdView = ({ className = '' }) => {
         </button>
       </div>
 
-      {/* Layer 1: Subtle Atmospheric Background Silhouettes (strictly floor-grounded, zero duplicates!) */}
+      {/* Layer 1: Calm Static Atmospheric Background Silhouettes (subtle opposite hover parallax only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[260px] hidden sm:block overflow-hidden z-[1]"
+        className="pointer-events-none absolute -inset-x-16 bottom-0 h-[260px] hidden sm:block overflow-hidden z-[1]"
         style={{
-          transform: `translate3d(${-parallaxX * 0.45}px, 0, 0)`,
-          transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: `translate3d(${-parallaxX * 1.1}px, 0, 0)`,
+          transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        {bgPeeps.map((bg, i) => (
-          <motion.img
+        {bgPeeps.map((bg) => (
+          <img
             key={bg.url}
             src={bg.url}
             alt=""
             draggable={false}
-            animate={{ y: [0, -3, 0] }}
-            transition={{ duration: 4.5 + (i % 3), repeat: Infinity, ease: 'easeInOut', delay: bg.delay }}
             style={{
               left: `${bg.leftPct}%`,
               height: `${Math.round(170 * bg.scale)}px`,
@@ -261,14 +251,11 @@ export const QueueCrowdView = ({ className = '' }) => {
         ))}
       </div>
 
-      {/* Layer 2: Floor Rail & Slot Markers */}
-      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-zinc-200 dark:bg-white/10 z-20" />
+      {/* Layer 2: Seamless bottom feather dissolve (fades background & front crowd cleanly; Counter stays crisp above!) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 max-w-7xl mx-auto z-10"
-      >
-        <div className="h-[34px] w-full bg-gradient-to-t from-zinc-200/45 dark:from-white/[0.04] to-transparent" />
-      </div>
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-[15] bg-gradient-to-t from-[#F8F9FA] via-[#F8F9FA]/55 to-transparent dark:from-[#09090B] dark:via-[#09090B]/55 dark:to-transparent"
+      />
 
       {/* Layer 3: Expanding Sonar Chime Wave from Counter */}
       <div
@@ -293,16 +280,16 @@ export const QueueCrowdView = ({ className = '' }) => {
         </AnimatePresence>
       </div>
 
-      {/* Layer 4: Ordered Live FIFO Queue Characters (FLOOR-GROUNDED, UNIQUE, NO rotateX!) */}
-      <div
-        className="relative max-w-7xl mx-auto h-full z-10"
-        style={{
-          transform: `translate3d(${parallaxX * 0.18}px, 0, 0)`,
-          transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-      >
-        {/* Dedicated Queue Lane (mathematically guaranteed never to overlap the Counter kiosk!) */}
-        <div className="absolute left-2 sm:left-6 right-[158px] sm:right-[220px] lg:right-[240px] bottom-0 h-full">
+      {/* Layer 4: Ordered Live FIFO Queue Characters (no wrapper z-index so Counter stays crisp above bottom fade!) */}
+      <div className="relative max-w-7xl mx-auto h-full">
+        {/* Dedicated Queue Lane (strong responsive hover parallax left/right!) */}
+        <div
+          className="absolute left-2 sm:left-6 right-[158px] sm:right-[220px] lg:right-[240px] bottom-0 h-full z-10"
+          style={{
+            transform: `translate3d(${parallaxX * 0.65}px, 0, 0)`,
+            transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
           {/* Subtle Horizontal Flow Guide Line */}
           <div
             aria-hidden="true"
@@ -465,14 +452,14 @@ export const QueueCrowdView = ({ className = '' }) => {
           </AnimatePresence>
         </div>
 
-        {/* Right-Anchored Service Counter Kiosk (The Destination!) */}
-        <div className="absolute right-3 sm:right-6 lg:right-8 bottom-0 z-30 flex flex-col items-end">
+        {/* Right-Anchored Service Counter Kiosk (floating cleanly above the bottom fade!) */}
+        <div className="absolute right-3 sm:right-6 lg:right-8 bottom-5 sm:bottom-6 z-30 flex flex-col items-end">
           <motion.button
             type="button"
             onClick={handleManualCallNext}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="group relative w-[142px] sm:w-[196px] rounded-t-3xl bg-[#09090B] dark:bg-[#141418] text-white border border-b-0 border-white/10 dark:border-white/15 p-3.5 sm:p-5 pb-5 sm:pb-7 shadow-[0_-10px_40px_-10px_rgba(16,185,129,0.22)] text-left cursor-pointer"
+            className="group relative w-[142px] sm:w-[196px] rounded-3xl bg-[#09090B] dark:bg-[#141418] text-white border border-white/10 dark:border-white/15 p-3.5 sm:p-5 shadow-[0_18px_48px_-14px_rgba(16,185,129,0.28)] text-left cursor-pointer"
           >
             {/* Top active emerald accent strip */}
             <div
