@@ -170,18 +170,16 @@ export const LoginPage = ({ initialMode }) => {
     'w-full pl-10 pr-4 py-2.5 bg-zinc-100/80 dark:bg-[#18181B] border border-zinc-200/90 dark:border-white/10 rounded-xl text-sm text-[#09090B] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:bg-white dark:focus:bg-[#18181B] focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all';
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between p-5 sm:p-8 bg-[#F8F9FA] dark:bg-[#09090B] overflow-x-clip">
-      {/* Subtle full-page dot-grid + radial ambient emerald glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-dot-grid opacity-70 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_35%,transparent_100%)]"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ scale: [1, 1.08, 1], opacity: [0.16, 0.24, 0.16] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-emerald-500/20 blur-[120px]"
-      />
+    <div className="relative min-h-screen w-full flex flex-col justify-between px-5 sm:px-8 py-4 sm:py-5 bg-[#F8F9FA] dark:bg-[#09090B] overflow-hidden">
+      {/* Subtle full-page dot-grid + radial ambient emerald glow (clipped so blur never adds scroll space) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-dot-grid opacity-70 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_35%,transparent_100%)]" />
+        <motion.div
+          animate={{ scale: [1, 1.08, 1], opacity: [0.16, 0.24, 0.16] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-emerald-500/20 blur-[120px]"
+        />
+      </div>
 
       {/* Top Utility Strip */}
       <header className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between gap-3">
@@ -224,10 +222,10 @@ export const LoginPage = ({ initialMode }) => {
         initial={{ opacity: 0, y: 18, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-[430px] mx-auto my-8"
+        className="relative z-10 w-full max-w-[430px] mx-auto my-4 sm:my-5"
       >
         {/* Mobile Brand Header */}
-        <div className="sm:hidden flex items-center justify-center gap-2 mb-5">
+        <div className="sm:hidden flex items-center justify-center gap-2 mb-4">
           <KuefyLogoMark size="md" />
           <span className="font-bold text-lg tracking-[-0.03em] text-[#09090B] dark:text-white">
             Kuefy
@@ -239,10 +237,10 @@ export const LoginPage = ({ initialMode }) => {
           duration={8}
           radius="rounded-[28px]"
           className="shadow-card-hover"
-          innerClassName="bg-white dark:bg-[#111114] p-6 sm:p-8"
+          innerClassName="bg-white dark:bg-[#111114] p-6 sm:p-7"
         >
           {/* Card Header */}
-          <div className="mb-6">
+          <div className="mb-5">
             <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400 mb-2">
               <LiveSignalDot color="emerald" size="sm" className="scale-75" />
               <span>{mode === 'login' ? 'Welcome back' : 'Get started free'}</span>
@@ -312,7 +310,7 @@ export const LoginPage = ({ initialMode }) => {
           </button>
 
           {/* Clean Divider */}
-          <div className="relative my-5">
+          <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-zinc-200/80 dark:border-white/10" />
             </div>
@@ -528,7 +526,7 @@ export const LoginPage = ({ initialMode }) => {
             </ShimmerButton>
           </form>
 
-          <p className="mt-5 text-center text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
             {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
             <button
               type="button"
@@ -542,7 +540,7 @@ export const LoginPage = ({ initialMode }) => {
       </motion.main>
 
       {/* Bottom Security & Copyright Bar */}
-      <footer className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+      <footer className="relative z-10 w-full max-w-5xl mx-auto pt-2 flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           Encrypted session

@@ -118,3 +118,48 @@
     -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
   }
 }
+
+/* Organic Ink-Blot SVG Mask View Transition (inspired by theme-toggle.rdsx.dev & Skiper UI) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  -webkit-mask-image: var(--ink-mask);
+  mask-image: var(--ink-mask);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 0px 0px;
+  mask-size: 0px 0px;
+  -webkit-mask-position: var(--ink-start-x, 50%) var(--ink-start-y, 50%);
+  mask-position: var(--ink-start-x, 50%) var(--ink-start-y, 50%);
+  will-change: mask-size, mask-position;
+  animation: kuefy-ink-blot 1.15s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+@keyframes kuefy-ink-blot {
+  0% {
+    -webkit-mask-size: 0px 0px;
+    mask-size: 0px 0px;
+    -webkit-mask-position: var(--ink-start-x, 50%) var(--ink-start-y, 50%);
+    mask-position: var(--ink-start-x, 50%) var(--ink-start-y, 50%);
+  }
+  100% {
+    -webkit-mask-size: var(--ink-end-size, 320vmax) var(--ink-end-size, 320vmax);
+    mask-size: var(--ink-end-size, 320vmax) var(--ink-end-size, 320vmax);
+    -webkit-mask-position: var(--ink-end-x, -110vmax) var(--ink-end-y, -110vmax);
+    mask-position: var(--ink-end-x, -110vmax) var(--ink-end-y, -110vmax);
+  }
+}
+
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition: none !important;
+}
