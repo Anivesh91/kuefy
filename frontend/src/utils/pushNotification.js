@@ -25,6 +25,28 @@ export const getNotificationPermission = () => {
   return Notification.permission;
 };
 
+export const getPushUnsupportedReason = () => {
+  if (typeof window === 'undefined') return 'Unavailable in this environment.';
+  if (!window.isSecureContext) {
+    return `Lock-screen alerts need HTTPS (or localhost). Current origin: ${window.location.origin}`;
+  }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (isIOS && !isStandalone) {
+    return 'On iPhone, tap Share → Add to Home Screen and open Kuefy from the icon to enable alerts.';
+  }
+  const missing = [];
+  if (!('serviceWorker' in navigator)) missing.push('ServiceWorker');
+  if (!('PushManager' in window)) missing.push('PushManager');
+  if (!('Notification' in window)) missing.push('Notification');
+  if (missing.length > 0) {
+    return `Lock-screen alerts unsupported in this browser (${missing.join(', ')}). Open in Chrome or Safari.`;
+  }
+  return null;
+};
+
 export const registerPushForTicket = async (publicToken) => {
   if (!isPushSupported()) {
     throw new Error('Push notifications are not supported on this browser.');

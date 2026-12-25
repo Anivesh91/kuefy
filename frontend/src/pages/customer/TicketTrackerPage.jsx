@@ -33,6 +33,7 @@ import {
 import {
   isPushSupported,
   getNotificationPermission,
+  getPushUnsupportedReason,
   registerPushForTicket,
 } from '../../utils/pushNotification';
 
@@ -50,12 +51,17 @@ export const TicketTrackerPage = () => {
   const [audioFeedbackPlaying, setAudioFeedbackPlaying] = useState(false);
   const [pushStatus, setPushStatus] = useState('unsubscribed');
   const [pushLoading, setPushLoading] = useState(false);
+  const [pushUnsupportedReason, setPushUnsupportedReason] = useState('');
 
   useEffect(() => {
     if (!isPushSupported()) {
       setPushStatus('unsupported');
+      setPushUnsupportedReason(
+        getPushUnsupportedReason() || 'Lock-screen alerts are unavailable in this browser.'
+      );
       return;
     }
+    setPushUnsupportedReason('');
     const perm = getNotificationPermission();
     if (perm === 'denied') {
       setPushStatus('blocked');
@@ -473,37 +479,44 @@ export const TicketTrackerPage = () => {
               </div>
             )}
 
-            {/* Push Notification Opt-in */}
-            {!isClosed && !isCompleted && pushStatus !== 'unsupported' && (
-              <button
-                type="button"
-                onClick={handleEnablePush}
-                disabled={pushStatus === 'subscribed' || pushStatus === 'blocked' || pushLoading}
-                className={`w-full py-3 px-4 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-default ${
-                  pushStatus === 'subscribed'
-                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
-                    : pushStatus === 'blocked'
-                    ? 'bg-zinc-100 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-500'
-                    : 'bg-[#09090B] hover:bg-[#18181B] dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-[#09090B] border-transparent'
-                }`}
-              >
-                {pushStatus === 'subscribed' ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Lock-screen alerts enabled</span>
-                  </>
-                ) : pushStatus === 'blocked' ? (
-                  <>
-                    <Bell className="w-4 h-4" />
-                    <span>Notifications blocked in browser</span>
-                  </>
-                ) : (
-                  <>
-                    <Bell className="w-4 h-4" />
-                    <span>{pushLoading ? 'Enabling...' : 'Enable Lock-Screen Alert'}</span>
-                  </>
-                )}
-              </button>
+            {/* Push Notification Opt-in / Diagnostic Notice */}
+            {!isClosed && !isCompleted && (
+              pushStatus === 'unsupported' ? (
+                <div className="w-full py-2.5 px-3.5 rounded-2xl border border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed flex items-start gap-2">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>{pushUnsupportedReason}</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleEnablePush}
+                  disabled={pushStatus === 'subscribed' || pushStatus === 'blocked' || pushLoading}
+                  className={`w-full py-3 px-4 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-default ${
+                    pushStatus === 'subscribed'
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                      : pushStatus === 'blocked'
+                      ? 'bg-zinc-100 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-500'
+                      : 'bg-[#09090B] hover:bg-[#18181B] dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-[#09090B] border-transparent'
+                  }`}
+                >
+                  {pushStatus === 'subscribed' ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Lock-screen alerts enabled</span>
+                    </>
+                  ) : pushStatus === 'blocked' ? (
+                    <>
+                      <Bell className="w-4 h-4" />
+                      <span>Notifications blocked in browser</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell className="w-4 h-4" />
+                      <span>{pushLoading ? 'Enabling...' : 'Enable Lock-Screen Alert'}</span>
+                    </>
+                  )}
+                </button>
+              )
             )}
 
             {/* Action Row */}

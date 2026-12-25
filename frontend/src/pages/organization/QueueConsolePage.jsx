@@ -106,7 +106,7 @@ export const QueueConsolePage = () => {
   const handleCallNext = async () => {
     try {
       setActionLoading('callNext');
-      await ticketApi.callNext(serviceId);
+      await queueApi.callNext(serviceId);
       await fetchManageData();
     } catch (err) {
       alert(err.message || 'Failed to call next customer.');

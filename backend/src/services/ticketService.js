@@ -411,7 +411,7 @@ const callNextTicket = async (ownerId, serviceId) => {
       sendPush(nextTicket.pushSubscription, {
         title: 'Kuefy: Your Turn is Up!',
         body: `Ticket #${nextTicket.ticketNumber} is now being called for ${service.name}. Please proceed to the counter!`,
-        url: `/customer/ticket/${nextTicket.publicToken}`,
+        url: `/customer/tickets/${nextTicket.publicToken}`,
         tag: `turn-${nextTicket.ticketNumber}`,
       }).catch((err) => {
         console.warn(`[Push Delivery Failed] ${err.message}`);
