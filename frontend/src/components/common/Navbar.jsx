@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
-import { KuefyLogoMark, LiveSignalDot } from '../ui/kuefy-primitives';
+import { KuefyLogoMark } from '../ui/kuefy-primitives';
 import { LayoutDashboard, LogOut, ArrowRight, Sun, Moon, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
@@ -25,7 +25,7 @@ export const Navbar = () => {
   const toggleBtnRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -71,84 +71,47 @@ export const Navbar = () => {
     return location.pathname.startsWith(to);
   };
 
-  const ticketMaskStyle = {
-    WebkitMaskImage:
-      'radial-gradient(circle 9px at 0 50%, transparent 0, transparent 9px, #000 9.5px), radial-gradient(circle 9px at 100% 50%, transparent 0, transparent 9px, #000 9.5px)',
-    WebkitMaskComposite: 'source-in',
-    maskImage:
-      'radial-gradient(circle 9px at 0 50%, transparent 0, transparent 9px, #000 9.5px), radial-gradient(circle 9px at 100% 50%, transparent 0, transparent 9px, #000 9.5px)',
-    maskComposite: 'intersect',
-  };
-
   return (
-    <header className="sticky top-0 z-40 w-full px-4 sm:px-6 lg:px-8 pt-2.5 pb-1 pointer-events-none">
+    <header className="sticky top-0 z-40 w-full px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pointer-events-none">
       <div ref={menuRef} className="relative mx-auto max-w-7xl">
-      {/* Ticket-Shaped Translucent Navbar (true transparent side notches + stub perforations) */}
-      <div className="pointer-events-auto relative w-full rounded-xl overflow-hidden transition-all duration-300">
-        {/* Masked frosted-glass background surface */}
+        {/* Clean Floating Island Bar (open & calm at top, frosted glass pill on scroll) */}
         <div
-          aria-hidden="true"
-          style={ticketMaskStyle}
-          className={`absolute inset-0 rounded-xl transition-all duration-300 ${
+          className={`pointer-events-auto relative h-12 sm:h-14 flex items-center justify-between gap-2 rounded-full transition-all duration-300 ease-out ${
             scrolled
-              ? 'bg-white/80 dark:bg-[#111114]/75 backdrop-blur-xl shadow-glass dark:shadow-glass-dark'
-              : 'bg-white/35 dark:bg-[#111114]/40 backdrop-blur-md'
+              ? 'px-2.5 sm:px-3.5 bg-white/75 dark:bg-[#0B0B0E]/75 backdrop-blur-xl border border-zinc-200/80 dark:border-white/[0.1] shadow-[0_8px_30px_-12px_rgba(9,9,11,0.14)] dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.65),inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+              : 'px-1 sm:px-2 bg-transparent border border-transparent'
           }`}
-        />
-
-        {/* Crisp Ticket Border Outline (masked smoothly at side notches + semicircle arcs) */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 rounded-xl border transition-colors duration-300 ${
-            scrolled
-              ? 'border-zinc-300/90 dark:border-white/15'
-              : 'border-zinc-300/60 dark:border-white/10'
-          }`}
-          style={ticketMaskStyle}
-        />
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 -left-[9px] w-[18px] h-[18px] rounded-full border transition-colors duration-300 ${
-            scrolled
-              ? 'border-zinc-300/90 dark:border-white/15'
-              : 'border-zinc-300/60 dark:border-white/10'
-          }`}
-        />
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 -right-[9px] w-[18px] h-[18px] rounded-full border transition-colors duration-300 ${
-            scrolled
-              ? 'border-zinc-300/90 dark:border-white/15'
-              : 'border-zinc-300/60 dark:border-white/10'
-          }`}
-        />
-
-        <div className="relative z-10 px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
-          {/* Left Stub: Brand Mark */}
-          <div className="flex items-center gap-4 shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-              <KuefyLogoMark size="md" className="group-hover:scale-105 transition-transform duration-200" />
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-[16px] tracking-[-0.03em] text-[#09090B] dark:text-white">
-                  Kuefy
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 rounded-full border border-emerald-500/20">
-                  <LiveSignalDot color="emerald" size="sm" className="scale-75" />
-                  Live
-                </span>
-              </div>
-            </Link>
-            {/* Dashed ticket perforation divider */}
-            <span
-              aria-hidden="true"
-              className="hidden md:block h-7 border-l border-dashed border-zinc-300/90 dark:border-white/15"
+        >
+          {/* Left: Minimal Brand Mark */}
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 pl-1 group shrink-0"
+            title={!isConnected ? 'Reconnecting to live updates...' : 'Kuefy Home'}
+          >
+            <KuefyLogoMark
+              size="sm"
+              className="sm:w-8 sm:h-8 sm:rounded-xl group-hover:scale-105 transition-transform duration-200"
             />
-          </div>
+            <span className="font-semibold text-[15px] sm:text-[16px] tracking-[-0.03em] text-[#09090B] dark:text-white">
+              Kuefy
+            </span>
+            {!isConnected && (
+              <span
+                aria-label="Reconnecting"
+                className="hidden md:inline-block h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"
+              />
+            )}
+          </Link>
 
-          {/* Center: Morphing Pill Navigation Links */}
+          {/* Center: Floating Minimal Pill Nav (Dayos / Linear style) */}
           <nav
+            aria-label="Primary"
             onMouseLeave={() => setHoveredPath(null)}
-            className="hidden md:flex items-center gap-0.5 p-1 rounded-full bg-zinc-900/[0.03] dark:bg-white/[0.04] border border-zinc-200/40 dark:border-white/[0.05]"
+            className={`hidden md:flex items-center gap-0.5 p-1 rounded-full transition-all duration-300 ${
+              scrolled
+                ? 'bg-transparent border border-transparent'
+                : 'bg-white/65 dark:bg-[#111114]/65 backdrop-blur-xl border border-zinc-200/75 dark:border-white/[0.09] shadow-[0_6px_24px_-12px_rgba(9,9,11,0.12)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
+            }`}
           >
             {NAV_LINKS.map((link) => {
               const active = isActiveLink(link.to);
@@ -159,74 +122,73 @@ export const Navbar = () => {
                   key={link.to}
                   to={link.to}
                   onMouseEnter={() => setHoveredPath(link.to)}
-                  className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 ${
-                    active || hoveredPath === link.to
+                  className={`relative px-4 py-1.5 rounded-full text-[13px] font-medium transition-colors duration-150 ${
+                    showPill
                       ? 'text-[#09090B] dark:text-white'
-                      : 'text-zinc-500 dark:text-zinc-400'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white'
                   }`}
                 >
                   {showPill && (
                     <motion.span
-                      layoutId="nav-morph-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-white dark:bg-white/10 shadow-[0_1px_4px_rgba(0,0,0,0.06)] dark:shadow-none border border-zinc-200/60 dark:border-white/10"
+                      layoutId="nav-active-pill"
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      className={`absolute inset-0 rounded-full ${
+                        scrolled
+                          ? 'bg-zinc-900/[0.07] dark:bg-white/[0.11]'
+                          : 'bg-[#09090B]/[0.07] dark:bg-white/[0.12]'
+                      }`}
                     />
                   )}
-                  <span className="relative z-10">{link.label}</span>
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {active && (
+                      <span className="h-1 w-1 rounded-full bg-[#10B981]" />
+                    )}
+                    {link.label}
+                  </span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Stub: Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Dashed ticket perforation divider */}
-            <span
-              aria-hidden="true"
-              className="hidden md:block h-7 mr-2 border-l border-dashed border-zinc-300/90 dark:border-white/15"
-            />
-            {/* Connection status indicator */}
-            <div
-              title={isConnected ? 'Real-time updates active' : 'Connecting...'}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900/[0.03] dark:bg-white/[0.05] border border-zinc-200/50 dark:border-white/[0.07] text-[11px] font-mono text-zinc-600 dark:text-zinc-300"
-            >
-              <LiveSignalDot color={isConnected ? 'emerald' : 'amber'} size="sm" />
-              <span className="hidden lg:inline">{isConnected ? 'Synced' : 'Syncing'}</span>
-            </div>
-
-            {/* Theme toggle */}
+          {/* Right: Clean Actions (Theme + Primary CTA + Mobile Toggle) */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-900/[0.06] dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-[#09090B] dark:hover:text-white hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer"
             >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              {isDark ? <Sun className="w-[15px] h-[15px] text-amber-400" /> : <Moon className="w-[15px] h-[15px]" />}
             </button>
 
             {isAuthenticated ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <Link
                   to="/organization/dashboard"
                   onClick={() => setMobileOpen(false)}
                   aria-label={user?.name ? `${user.name} — Dashboard` : 'Dashboard'}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold rounded-lg bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] hover:opacity-90 transition-opacity shrink-0"
+                  className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 text-xs font-semibold rounded-full bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] hover:opacity-90 active:scale-[0.97] transition-all shrink-0"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline max-w-[110px] truncate">{user?.name || 'Dashboard'}</span>
+                  <span className="hidden sm:inline max-w-[110px] truncate">
+                    {user?.name || 'Dashboard'}
+                  </span>
                 </Link>
                 <button
+                  type="button"
                   onClick={logout}
+                  aria-label="Log Out"
                   title="Log Out"
                   className="hidden sm:flex w-9 h-9 rounded-full items-center justify-center text-zinc-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
               <Link
                 to="/organization/login"
-                className="group relative overflow-hidden inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white bg-[#09090B] dark:bg-[#FAFAFA] dark:text-[#09090B] rounded-lg transition-all duration-200 hover:opacity-90 active:scale-[0.97] shrink-0"
+                className="group inline-flex items-center gap-1.5 h-8 sm:h-9 px-3.5 sm:px-4 text-xs font-semibold text-white bg-[#09090B] dark:bg-white dark:text-[#09090B] rounded-full hover:opacity-90 active:scale-[0.97] transition-all shrink-0"
               >
                 <span className="sm:hidden">Login</span>
                 <span className="hidden sm:inline">Owner Portal</span>
@@ -234,7 +196,7 @@ export const Navbar = () => {
               </Link>
             )}
 
-            {/* Mobile Hamburger */}
+            {/* Mobile Menu Toggle */}
             <button
               ref={toggleBtnRef}
               type="button"
@@ -242,7 +204,7 @@ export const Navbar = () => {
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-menu"
-              className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/[0.06] dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="md:hidden w-8 h-8 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer shrink-0"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {mobileOpen ? (
@@ -251,7 +213,7 @@ export const Navbar = () => {
                     initial={{ rotate: -90, opacity: 0, scale: 0.8 }}
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     exit={{ rotate: 90, opacity: 0, scale: 0.8 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     className="inline-flex"
                   >
                     <X className="w-4 h-4" />
@@ -262,7 +224,7 @@ export const Navbar = () => {
                     initial={{ rotate: 90, opacity: 0, scale: 0.8 }}
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     exit={{ rotate: -90, opacity: 0, scale: 0.8 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     className="inline-flex"
                   >
                     <Menu className="w-4 h-4" />
@@ -272,64 +234,63 @@ export const Navbar = () => {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Compact Right-Aligned Mobile Popover right under the 3-line toggle */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            id="mobile-nav-menu"
-            initial={{ opacity: 0, y: -10, scale: 0.92 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-            }}
-            exit={{
-              opacity: 0,
-              y: -10,
-              scale: 0.92,
-              transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] },
-            }}
-            className="pointer-events-auto md:hidden absolute right-0 top-full mt-2 w-52 origin-top-right z-50 rounded-2xl bg-white/95 dark:bg-[#111114]/95 backdrop-blur-xl border border-zinc-200/90 dark:border-white/10 shadow-xl p-1.5 space-y-0.5"
-          >
-            {NAV_LINKS.map((link) => {
-              const active = isActiveLink(link.to);
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-colors ${
-                    active
-                      ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
-                      : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {active && <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />}
-                </Link>
-              );
-            })}
-            {isAuthenticated && (
-              <div className="pt-1 mt-1 border-t border-zinc-200/70 dark:border-white/10">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    logout();
-                  }}
-                  className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-[13px] font-medium cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Log Out</span>
-                </button>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        {/* Compact Right-Aligned Mobile Popover right under the 3-line toggle */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              id="mobile-nav-menu"
+              initial={{ opacity: 0, y: -10, scale: 0.94 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+              }}
+              exit={{
+                opacity: 0,
+                y: -8,
+                scale: 0.94,
+                transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
+              }}
+              className="pointer-events-auto md:hidden absolute right-0 top-full mt-2 w-52 origin-top-right z-50 rounded-2xl bg-white/95 dark:bg-[#111114]/95 backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.22)] p-1.5 space-y-0.5"
+            >
+              {NAV_LINKS.map((link) => {
+                const active = isActiveLink(link.to);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-colors ${
+                      active
+                        ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                        : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    {active && <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />}
+                  </Link>
+                );
+              })}
+              {isAuthenticated && (
+                <div className="pt-1 mt-1 border-t border-zinc-200/70 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      logout();
+                    }}
+                    className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-[13px] font-medium cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Log Out</span>
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );
