@@ -3,7 +3,15 @@ import { io } from 'socket.io-client';
 
 const SocketContext = createContext(null);
 
-const SOCKET_SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+const isLanDevAccess =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1';
+
+const SOCKET_SERVER_URL = isLanDevAccess
+  ? window.location.origin
+  : import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
 
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
