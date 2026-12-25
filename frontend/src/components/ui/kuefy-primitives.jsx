@@ -1,41 +1,90 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useInView, animate } from 'framer-motion';
 
 /* -------------------------------------------------------------------------- */
-/* Kuefy Geometric Brand Mark (Obsidian + Live Signal Bars)                   */
+/* Kuefy Live Brand Mark (Geometric K Monogram + Pulsing Signal Beacon)       */
 /* -------------------------------------------------------------------------- */
-export const KuefyLogoMark = ({ size = 'md', className = '' }) => {
-  const dims = size === 'sm' ? 'w-7 h-7 rounded-lg' : size === 'lg' ? 'w-10 h-10 rounded-xl' : 'w-8 h-8 rounded-xl';
-  const bars =
+export const KuefyLogoMark = ({ size = 'md', tone = 'auto', className = '' }) => {
+  const uid = useId().replace(/:/g, '');
+  const stemClipId = `kuefy-stem-${uid}`;
+  const armClipId = `kuefy-arm-${uid}`;
+  const dims =
     size === 'sm'
-      ? [
-          { h: 6, dur: 1.0, delay: 0 },
-          { h: 12, dur: 0.85, delay: 0.12 },
-          { h: 15, dur: 1.15, delay: 0.25 },
-          { h: 9, dur: 0.9, delay: 0.38 },
-        ]
-      : [
-          { h: 7, dur: 1.05, delay: 0 },
-          { h: 14, dur: 0.85, delay: 0.12 },
-          { h: 18, dur: 1.2, delay: 0.24 },
-          { h: 11, dur: 0.9, delay: 0.36 },
-        ];
+      ? 'w-7 h-7 rounded-lg'
+      : size === 'lg'
+      ? 'w-10 h-10 rounded-xl'
+      : 'w-8 h-8 rounded-xl';
+
+  const isDarkSurface = tone === 'dark';
+  const tileBg = isDarkSurface
+    ? 'bg-white/10'
+    : 'bg-[#09090B] dark:bg-[#FAFAFA]';
+  const fgClass = isDarkSurface
+    ? 'text-white'
+    : 'text-white dark:text-[#09090B]';
 
   return (
     <div
-      className={`relative ${dims} bg-[#09090B] dark:bg-[#FAFAFA] flex items-center justify-center gap-[2px] shadow-sm shrink-0 overflow-hidden ${className}`}
+      className={`relative ${dims} ${tileBg} ${fgClass} flex items-center justify-center shadow-sm shrink-0 overflow-hidden ${className}`}
     >
-      {bars.map((b, i) => (
-        <motion.span
-          key={i}
-          className={`w-[2px] rounded-full origin-center ${
-            i === 2 ? 'bg-[#10B981]' : 'bg-white dark:bg-[#09090B]'
-          }`}
-          style={{ height: `${b.h}px` }}
-          animate={{ scaleY: [1, 1.35, 0.55, 1.15, 1] }}
-          transition={{ duration: b.dur, repeat: Infinity, ease: 'easeInOut', delay: b.delay }}
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        aria-hidden="true"
+        className="w-full h-full"
+      >
+        <defs>
+          <clipPath id={stemClipId}>
+            <rect x="17" y="16" width="7" height="32" rx="3.5" />
+          </clipPath>
+          <clipPath id={armClipId}>
+            <path d="M25 32 L38 17.5 C39.5 15.8 42.5 16.8 42.5 19 L42.5 21 C42.5 22 42 23 41.2 23.8 L29 36.5 Z" />
+          </clipPath>
+        </defs>
+
+        {/* K vertical stem with ascending queue flow pill inside */}
+        <rect x="17" y="16" width="7" height="32" rx="3.5" fill="currentColor" opacity="0.88" />
+        <g clipPath={`url(#${stemClipId})`}>
+          <rect
+            x="17"
+            y="48"
+            width="7"
+            height="13"
+            rx="3.5"
+            fill="#10B981"
+            className="kuefy-k-stem-flow"
+          />
+        </g>
+
+        {/* Lower diagonal leg (steady anchor) */}
+        <path
+          d="M27.5 31 L41.5 44.8 C42.8 46.1 42.5 48.2 40.8 48.8 L39.2 49 C37.8 49 36.8 48.5 35.8 47.5 L23.5 35 Z"
+          fill="currentColor"
+          className="kuefy-k-leg"
         />
-      ))}
+
+        {/* Upper emerald arm with sliding "next turn" token streak */}
+        <path
+          d="M25 32 L38 17.5 C39.5 15.8 42.5 16.8 42.5 19 L42.5 21 C42.5 22 42 23 41.2 23.8 L29 36.5 Z"
+          fill="#10B981"
+        />
+        <g clipPath={`url(#${armClipId})`}>
+          <circle
+            cx="24"
+            cy="35"
+            r="6.5"
+            fill="#A7F3D0"
+            className="kuefy-k-arm-token"
+          />
+        </g>
+
+        {/* Stepping ticket dot travelling from upper arm into the live beacon */}
+        <circle cx="42" cy="19" r="3" fill="#34D399" className="kuefy-k-hop" />
+
+        {/* Live pulsing signal beacon (fires as each token arrives) */}
+        <circle cx="48" cy="16" r="7" fill="#10B981" className="kuefy-k-halo" />
+        <circle cx="48" cy="16" r="4.5" fill="#10B981" className="kuefy-k-beacon" />
+      </svg>
     </div>
   );
 };

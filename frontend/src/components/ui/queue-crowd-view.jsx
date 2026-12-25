@@ -498,10 +498,7 @@ export const QueueCrowdView = ({ className = '' }) => {
             />
 
             <div className="flex items-center justify-between gap-2 mb-3">
-              <KuefyLogoMark
-                size="sm"
-                className="!bg-white/10 [&>span:not(:nth-child(3))]:!bg-white"
-              />
+              <KuefyLogoMark size="sm" tone="dark" />
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono uppercase tracking-wider text-emerald-400">
                 <LiveSignalDot color={phase === 'calling' ? 'orange' : 'emerald'} size="sm" className="scale-[0.7]" />
                 {phase === 'calling' ? 'Call' : 'Open'}

@@ -167,3 +167,143 @@ html.theme-transitioning,
 html.theme-transitioning * {
   transition: none !important;
 }
+
+/* Live K Monogram Queue Relay Animation (GPU-composited SVG keyframes) */
+@keyframes kuefy-k-stem-flow {
+  0% {
+    transform: translateY(0px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  38% {
+    transform: translateY(-28px);
+    opacity: 0.9;
+  }
+  48%, 100% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+
+@keyframes kuefy-k-arm-token {
+  0%, 26% {
+    transform: translate(0px, 0px);
+    opacity: 0;
+  }
+  36% {
+    opacity: 0.95;
+  }
+  62% {
+    transform: translate(19px, -17px);
+    opacity: 0.95;
+  }
+  70%, 100% {
+    transform: translate(22px, -20px);
+    opacity: 0;
+  }
+}
+
+@keyframes kuefy-k-hop {
+  0%, 54% {
+    transform: translate(0px, 0px) scale(0.7);
+    opacity: 0;
+  }
+  62% {
+    opacity: 1;
+  }
+  76% {
+    transform: translate(6px, -3px) scale(1);
+    opacity: 1;
+  }
+  84%, 100% {
+    transform: translate(6px, -3px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes kuefy-k-leg {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+@keyframes kuefy-k-beacon {
+  0%, 62%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  74% {
+    transform: scale(1.24);
+    opacity: 1;
+  }
+  88% {
+    transform: scale(0.95);
+    opacity: 0.94;
+  }
+}
+
+@keyframes kuefy-k-halo {
+  0%, 66% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.kuefy-k-stem-flow {
+  animation: kuefy-k-stem-flow 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.kuefy-k-arm-token {
+  animation: kuefy-k-arm-token 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.kuefy-k-hop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kuefy-k-hop 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.kuefy-k-leg {
+  animation: kuefy-k-leg 2.2s ease-in-out infinite;
+}
+
+.kuefy-k-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kuefy-k-beacon 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.kuefy-k-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kuefy-k-halo 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kuefy-k-stem-flow,
+  .kuefy-k-arm-token,
+  .kuefy-k-hop,
+  .kuefy-k-leg,
+  .kuefy-k-beacon,
+  .kuefy-k-halo {
+    animation: none;
+  }
+  .kuefy-k-stem-flow,
+  .kuefy-k-arm-token,
+  .kuefy-k-hop,
+  .kuefy-k-halo {
+    opacity: 0;
+  }
+}
