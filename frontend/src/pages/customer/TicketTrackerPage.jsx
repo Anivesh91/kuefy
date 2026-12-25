@@ -96,6 +96,7 @@ export const TicketTrackerPage = () => {
 
   const hasTriggeredChimeRef = useRef(false);
   const hasCelebratedRef = useRef(false);
+  const lastCallCountRef = useRef(0);
 
   const playChime = useCallback(() => {
     if (playTurnChime({ volume: 0.3, duration: 0.8, delay: 0.15 })) {
@@ -104,12 +105,15 @@ export const TicketTrackerPage = () => {
     }
   }, []);
 
-  const triggerCalledChime = useCallback(() => {
-    if (!hasTriggeredChimeRef.current) {
-      hasTriggeredChimeRef.current = true;
-      playChime();
-    }
-  }, [playChime]);
+  const triggerCalledChime = useCallback(
+    (force = false) => {
+      if (force || !hasTriggeredChimeRef.current) {
+        hasTriggeredChimeRef.current = true;
+        playChime();
+      }
+    },
+    [playChime]
+  );
 
   const triggerCompletedCelebration = useCallback(() => {
     if (!hasCelebratedRef.current) {
@@ -125,8 +129,17 @@ export const TicketTrackerPage = () => {
       const data = res?.data;
       setTicketData(data);
 
-      if (data?.ticket?.status === 'CALLED') triggerCalledChime();
-      else if (data?.ticket?.status === 'COMPLETED') triggerCompletedCelebration();
+      if (data?.ticket?.status === 'CALLED') {
+        const incomingCallCount = data.ticket.callCount || 1;
+        const isNewCall = incomingCallCount > lastCallCountRef.current;
+        if (lastCallCountRef.current === 0) {
+          lastCallCountRef.current = incomingCallCount;
+          triggerCalledChime();
+        } else if (isNewCall) {
+          lastCallCountRef.current = incomingCallCount;
+          triggerCalledChime(true);
+        }
+      } else if (data?.ticket?.status === 'COMPLETED') triggerCompletedCelebration();
 
       return data;
     } catch (err) {
@@ -159,8 +172,11 @@ export const TicketTrackerPage = () => {
       );
     };
 
-    const handleCalled = () => {
-      triggerCalledChime();
+    const handleCalled = (data) => {
+      const incomingCallCount = data?.callCount || 1;
+      const shouldForceReplay = Boolean(data?.isRecall) || incomingCallCount > lastCallCountRef.current;
+      lastCallCountRef.current = Math.max(lastCallCountRef.current, incomingCallCount);
+      triggerCalledChime(shouldForceReplay);
       fetchTicket();
     };
     const handleCompleted = () => {
@@ -324,6 +340,7 @@ export const TicketTrackerPage = () => {
         <AnimatePresence>
           {isCalled && (
             <motion.div
+              key={`called-${ticket.callCount || 1}`}
               initial={{ opacity: 0, y: -16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -16 }}
@@ -335,7 +352,9 @@ export const TicketTrackerPage = () => {
                 </div>
                 <div>
                   <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/80">
-                    It’s your turn!
+                    {(ticket.callCount || 1) > 1
+                      ? `Calling again (#${ticket.callCount}) — It’s your turn!`
+                      : 'It’s your turn!'}
                   </div>
                   <div className="text-lg font-bold tracking-tight">Proceed to the counter</div>
                 </div>
@@ -344,6 +363,7 @@ export const TicketTrackerPage = () => {
                 type="button"
                 onClick={playChime}
                 className="p-2.5 rounded-xl bg-white/20 hover:bg-white/30 cursor-pointer"
+                aria-label="Replay turn chime"
               >
                 <Volume2 className="w-4 h-4" />
               </button>

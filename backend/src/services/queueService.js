@@ -78,7 +78,14 @@ const getManageQueue = async (ownerId, serviceId) => {
 
   let currentTicket = null;
   if (queue.currentTicketId) {
-    currentTicket = await Ticket.findById(queue.currentTicketId);
+    const rawCurrentTicket = await Ticket.findById(queue.currentTicketId).lean();
+    if (rawCurrentTicket) {
+      const { pushSubscription, ...safeTicket } = rawCurrentTicket;
+      currentTicket = {
+        ...safeTicket,
+        hasPushSubscription: Boolean(pushSubscription && pushSubscription.endpoint),
+      };
+    }
   }
 
   const waitingTickets = await Ticket.find({

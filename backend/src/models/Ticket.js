@@ -70,6 +70,10 @@ const ticketSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    callCount: {
+      type: Number,
+      default: 0,
+    },
     serviceStartedAt: {
       type: Date,
       default: null,

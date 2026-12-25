@@ -26,6 +26,12 @@ const startServing = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, { ticket }, 'Started serving ticket'));
 });
 
+const recallTicket = asyncHandler(async (req, res) => {
+  const { ticketId } = req.params;
+  const result = await ticketService.recallTicket(req.user._id, ticketId);
+  res.status(200).json(new ApiResponse(200, result, 'Customer recalled successfully'));
+});
+
 const completeTicket = asyncHandler(async (req, res) => {
   const { ticketId } = req.params;
   const ticket = await ticketService.completeTicket(req.user._id, ticketId);
@@ -63,6 +69,7 @@ module.exports = {
   trackTicket,
   lookupTickets,
   cancelTicket,
+  recallTicket,
   startServing,
   completeTicket,
   markNoShow,

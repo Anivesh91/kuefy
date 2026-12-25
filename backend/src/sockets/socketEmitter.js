@@ -27,6 +27,8 @@ const socketEmitter = {
       ticketNumber: data.ticketNumber,
       status: 'CALLED',
       calledAt: data.calledAt || timestamp,
+      callCount: data.callCount ?? 1,
+      isRecall: Boolean(data.isRecall),
       timestamp,
     };
     emitToRoom(`ticket:${ticketId}`, 'ticket:called', publicPayload);

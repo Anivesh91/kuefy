@@ -24,6 +24,7 @@ export const QueueConsolePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
+  const [recallFeedback, setRecallFeedback] = useState(null);
   const [showQrModal, setShowQrModal] = useState(false);
 
   const fetchManageData = async () => {
@@ -106,10 +107,34 @@ export const QueueConsolePage = () => {
   const handleCallNext = async () => {
     try {
       setActionLoading('callNext');
+      setRecallFeedback(null);
       await queueApi.callNext(serviceId);
       await fetchManageData();
     } catch (err) {
       alert(err.message || 'Failed to call next customer.');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleRecall = async (ticketId) => {
+    try {
+      setActionLoading('recall');
+      setRecallFeedback(null);
+      const res = await ticketApi.recall(ticketId);
+      const data = res?.data;
+      setRecallFeedback({
+        type: 'success',
+        message: data?.pushSent
+          ? `Reminder #${data.callCount} sent (live chime + lock-screen push).`
+          : `Reminder #${data.callCount} sent (live chime only — push alerts not enabled on guest device).`,
+      });
+      await fetchManageData();
+    } catch (err) {
+      setRecallFeedback({
+        type: 'error',
+        message: err.message || 'Failed to recall customer.',
+      });
     } finally {
       setActionLoading(null);
     }
@@ -219,9 +244,11 @@ export const QueueConsolePage = () => {
               onToggleQueue={handleToggleQueue}
               onResetSequence={handleResetSequence}
               onCallNext={handleCallNext}
+              onRecall={handleRecall}
               onStartServing={handleStartServing}
               onComplete={handleComplete}
               onNoShow={handleNoShow}
+              recallFeedback={recallFeedback}
               actionLoading={actionLoading}
             />
           </BlurFade>

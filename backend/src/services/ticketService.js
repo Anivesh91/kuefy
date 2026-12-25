@@ -6,7 +6,16 @@ const ApiError = require('../utils/apiError');
 const { generatePublicToken, formatTicketNumber } = require('../utils/tokenGenerator');
 const { normalizePhone } = require('../utils/phoneNormalizer');
 const socketEmitter = require('../sockets/socketEmitter');
-const { sendPush } = require('../config/webPush');
+const { sendPush, isConfigured: isWebPushConfigured } = require('../config/webPush');
+
+const RECALL_COOLDOWN_MS = 10 * 1000;
+
+const getRecallCooldownRemaining = (calledAt, now = Date.now(), cooldownMs = RECALL_COOLDOWN_MS) => {
+  if (!calledAt) return 0;
+  const elapsed = now - new Date(calledAt).getTime();
+  if (Number.isNaN(elapsed) || elapsed >= cooldownMs) return 0;
+  return Math.ceil((cooldownMs - elapsed) / 1000);
+};
 const {
   pushWaitingTicket,
   popNextWaitingTicket,
@@ -257,6 +266,7 @@ const trackTicket = async (publicToken) => {
       status: ticket.status,
       joinedAt: ticket.joinedAt,
       calledAt: ticket.calledAt,
+      callCount: ticket.callCount || 0,
       serviceStartedAt: ticket.serviceStartedAt,
       completedAt: ticket.completedAt,
       cancelledAt: ticket.cancelledAt,
@@ -365,7 +375,7 @@ const callNextTicket = async (ownerId, serviceId) => {
 
     const nextTicket = await Ticket.findOneAndUpdate(
       { serviceId, status: 'WAITING' },
-      { status: 'CALLED', calledAt: new Date() },
+      { status: 'CALLED', calledAt: new Date(), callCount: 1 },
       { sort: { sequenceNumber: 1 }, new: true }
     );
 
@@ -387,6 +397,8 @@ const callNextTicket = async (ownerId, serviceId) => {
       customerName: nextTicket.customerName,
       customerPhone: nextTicket.customerPhone,
       calledAt: nextTicket.calledAt,
+      callCount: nextTicket.callCount || 1,
+      isRecall: false,
     });
 
     const waitingCount = await Ticket.countDocuments({ serviceId, status: 'WAITING' });
@@ -427,6 +439,75 @@ const callNextTicket = async (ownerId, serviceId) => {
     // Release dispatch lock unconditionally if still held
     await Queue.updateOne({ serviceId, dispatchLock: { $ne: null } }, { dispatchLock: null });
   }
+};
+
+const recallTicket = async (ownerId, ticketId) => {
+  const ticket = await Ticket.findById(ticketId).populate({
+    path: 'serviceId',
+    populate: { path: 'organizationId' },
+  });
+
+  if (!ticket) {
+    throw new ApiError(404, 'Ticket not found.');
+  }
+
+  if (ticket.serviceId.organizationId.ownerId.toString() !== ownerId.toString()) {
+    throw new ApiError(403, 'Forbidden: You do not own this ticket.');
+  }
+
+  if (ticket.status !== 'CALLED') {
+    throw new ApiError(409, `Only CALLED tickets can be recalled. Current status is ${ticket.status}.`);
+  }
+
+  const remainingSeconds = getRecallCooldownRemaining(ticket.calledAt);
+  if (remainingSeconds > 0) {
+    throw new ApiError(
+      429,
+      `Please wait ${remainingSeconds}s before calling this customer again.`
+    );
+  }
+
+  const now = new Date();
+  ticket.calledAt = now;
+  ticket.callCount = Math.max(ticket.callCount || 1, 1) + 1;
+  await ticket.save();
+
+  const service = ticket.serviceId;
+  const serviceIdStr = service._id.toString();
+  const ownerIdStr = ownerId.toString();
+
+  socketEmitter.emitTicketCalled(ticket._id.toString(), serviceIdStr, ownerIdStr, {
+    ticketNumber: ticket.ticketNumber,
+    customerName: ticket.customerName,
+    customerPhone: ticket.customerPhone,
+    calledAt: ticket.calledAt,
+    callCount: ticket.callCount,
+    isRecall: true,
+  });
+
+  let pushSent = false;
+  if (ticket.pushSubscription && isWebPushConfigured()) {
+    pushSent = true;
+    sendPush(ticket.pushSubscription, {
+      title: 'Kuefy: Reminder — Your Turn is Up!',
+      body: `Calling again (#${ticket.callCount}): Ticket #${ticket.ticketNumber} for ${service.name}. Please proceed to the counter!`,
+      url: `/customer/tickets/${ticket.publicToken}`,
+      tag: `turn-${ticket.ticketNumber}`,
+    }).catch((err) => {
+      console.warn(`[Push Recall Delivery Failed] ${err.message}`);
+    });
+  }
+
+  const { pushSubscription, ...safeTicket } = ticket.toObject();
+  return {
+    ticket: {
+      ...safeTicket,
+      hasPushSubscription: Boolean(pushSubscription && pushSubscription.endpoint),
+    },
+    callCount: ticket.callCount,
+    pushSent,
+    cooldownSeconds: Math.ceil(RECALL_COOLDOWN_MS / 1000),
+  };
 };
 
 const startServingTicket = async (ownerId, ticketId) => {
@@ -563,11 +644,14 @@ const savePushSubscription = async (publicToken, subscription) => {
 };
 
 module.exports = {
+  RECALL_COOLDOWN_MS,
+  getRecallCooldownRemaining,
   joinQueue,
   lookupActiveTicketsByPhone,
   trackTicket,
   cancelTicket,
   callNextTicket,
+  recallTicket,
   startServingTicket,
   completeTicket,
   markNoShowTicket,

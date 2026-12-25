@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { BorderBeamContainer, ShimmerButton, LiveSignalDot } from '../ui/kuefy-primitives';
 import {
   PhoneCall,
+  BellRing,
   Play,
   CheckCircle2,
   UserX,
@@ -15,6 +16,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
+const RECALL_COOLDOWN_SECONDS = 10;
+
 export const QueueControlPanel = ({
   service,
   queue,
@@ -23,15 +26,43 @@ export const QueueControlPanel = ({
   onToggleQueue,
   onResetSequence,
   onCallNext,
+  onRecall,
   onStartServing,
   onComplete,
   onNoShow,
+  recallFeedback,
   actionLoading,
 }) => {
   const isOpen = queue?.status === 'OPEN';
   const hasActiveCurrent = currentTicket && ['CALLED', 'SERVING'].includes(currentTicket.status);
   const isCalled = currentTicket && currentTicket.status === 'CALLED';
   const isServing = currentTicket && currentTicket.status === 'SERVING';
+  const callCount = Math.max(currentTicket?.callCount || 1, 1);
+
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+
+  useEffect(() => {
+    if (!isCalled || !currentTicket?.calledAt) {
+      setCooldownLeft(0);
+      return;
+    }
+
+    const computeRemaining = () => {
+      const elapsedMs = Date.now() - new Date(currentTicket.calledAt).getTime();
+      if (Number.isNaN(elapsedMs)) return 0;
+      const remaining = Math.ceil((RECALL_COOLDOWN_SECONDS * 1000 - elapsedMs) / 1000);
+      return Math.max(0, remaining);
+    };
+
+    setCooldownLeft(computeRemaining());
+    const timer = setInterval(() => {
+      const next = computeRemaining();
+      setCooldownLeft(next);
+      if (next === 0) clearInterval(timer);
+    }, 500);
+
+    return () => clearInterval(timer);
+  }, [isCalled, currentTicket?._id, currentTicket?.calledAt]);
 
   return (
     <div className="space-y-6">
@@ -128,11 +159,36 @@ export const QueueControlPanel = ({
                 </div>
 
                 {isCalled && (
-                  <div className="p-3.5 rounded-xl bg-[#FF5A1F]/10 border border-[#FF5A1F]/25 text-[#C2410C] dark:text-[#FF7A47] text-xs flex items-center gap-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>
-                      Customer <strong>CALLED</strong>. Turn chime sent to their device.
-                    </span>
+                  <div className="space-y-2.5">
+                    <div className="p-3.5 rounded-xl bg-[#FF5A1F]/10 border border-[#FF5A1F]/25 text-[#C2410C] dark:text-[#FF7A47] text-xs flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>
+                          Customer <strong>CALLED</strong>
+                          {callCount > 1 ? ` (${callCount}×)` : ''}.{' '}
+                          {currentTicket.hasPushSubscription
+                            ? 'Live chime & push alert ready.'
+                            : 'Live chime sent (push alerts off on guest device).'}
+                        </span>
+                      </div>
+                      {callCount > 1 && (
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5A1F]/15 border border-[#FF5A1F]/30">
+                          Recalled {callCount}×
+                        </span>
+                      )}
+                    </div>
+
+                    {recallFeedback && (
+                      <div
+                        className={`px-3.5 py-2 rounded-xl text-[11px] font-medium border ${
+                          recallFeedback.type === 'error'
+                            ? 'bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-400'
+                            : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                        }`}
+                      >
+                        {recallFeedback.message}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -171,6 +227,20 @@ export const QueueControlPanel = ({
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Start Serving</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={cooldownLeft > 0}
+                  loading={actionLoading === 'recall'}
+                  onClick={() => onRecall(currentTicket._id)}
+                  title={
+                    cooldownLeft > 0
+                      ? `Wait ${cooldownLeft}s before calling again`
+                      : 'Ring the customer again (replays chime & resends push notification)'
+                  }
+                >
+                  <BellRing className="w-4 h-4" />
+                  <span>{cooldownLeft > 0 ? `Call Again (${cooldownLeft}s)` : 'Call Again'}</span>
                 </Button>
                 <Button
                   variant="danger"
