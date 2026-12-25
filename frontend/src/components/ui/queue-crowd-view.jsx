@@ -205,6 +205,7 @@ export const QueueCrowdView = ({ className = '' }) => {
   }, [phase, inView, advanceQueue]);
 
   const handlePointerMove = (e) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect || !rect.width) return;
     const norm = (e.clientX - rect.left) / rect.width - 0.5;
@@ -369,7 +370,7 @@ export const QueueCrowdView = ({ className = '' }) => {
                     zIndex: 20 - idx,
                   }}
                   className={`${visibilityCls} absolute bottom-0 flex-col items-center cursor-default max-sm:!right-auto ${
-                    idx === 0 ? 'max-sm:!left-[50%]' : 'max-sm:!left-[2%]'
+                    idx === 0 ? 'max-sm:!left-[42%]' : 'max-sm:!left-[-2%]'
                   }`}
                 >
                 {/* Safe 2D Floating Ticket Pill (Zero rotateX squash bug!) */}
@@ -466,7 +467,7 @@ export const QueueCrowdView = ({ className = '' }) => {
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }}
-                    className={`h-[185px] sm:h-[220px] w-auto object-contain object-bottom transition-transform duration-300 ${
+                    className={`h-[155px] sm:h-[220px] w-auto object-contain object-bottom transition-transform duration-300 ${
                       isCalling
                         ? 'dark:invert-[0.96] drop-shadow-[0_0_14px_rgba(255,90,31,0.42)]'
                         : isServed

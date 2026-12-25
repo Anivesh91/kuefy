@@ -387,6 +387,8 @@ export const InteractiveWaitChart = ({ compact = false }) => {
               </div>
               <span
                 className={`text-[10px] font-mono transition-colors ${
+                  idx % 2 !== 0 ? 'invisible sm:visible' : ''
+                } ${
                   isActive
                     ? 'text-[#09090B] dark:text-white font-semibold'
                     : 'text-zinc-400 dark:text-zinc-500'

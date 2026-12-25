@@ -21,6 +21,9 @@ import {
   Users,
   Radio,
   Sparkles,
+  ChevronDown,
+  BellRing,
+  RotateCcw,
 } from 'lucide-react';
 import {
   BorderBeamContainer,
@@ -33,6 +36,47 @@ import {
   LiveSignalDot,
 } from '../components/ui/kuefy-primitives';
 import { QueueCrowdView } from '../components/ui/queue-crowd-view';
+
+const HERO_PHRASES = ['your day.', 'your time.', 'your calm.', 'your pace.'];
+
+/* Masked vertical word-rotate (Magic UI / Motion Primitives style) */
+const HeroRotatingPhrase = () => {
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => {
+      setIdx((prev) => (prev + 1) % HERO_PHRASES.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <span className="relative inline-flex align-baseline overflow-hidden pb-[0.08em] -mb-[0.08em] pr-[0.04em]">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={HERO_PHRASES[idx]}
+          initial={{ y: '105%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-105%', opacity: 0 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-block whitespace-nowrap text-[#10B981]"
+        >
+          {HERO_PHRASES[idx]}
+        </motion.span>
+      </AnimatePresence>
+      {/* Subtle hairline accent rule */}
+      <motion.span
+        key={`line-${idx}`}
+        aria-hidden="true"
+        initial={{ scaleX: 0, opacity: 0.35 }}
+        animate={{ scaleX: 1, opacity: 1 }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none absolute left-0 right-0 bottom-[0.04em] h-[2px] rounded-full bg-gradient-to-r from-[#10B981] via-[#34D399] to-transparent origin-left"
+      />
+    </span>
+  );
+};
 
 const DEMO_STEPS = [
   {
@@ -77,20 +121,163 @@ const DEMO_STEPS = [
 ];
 
 const VENUE_TYPES = [
-  { icon: Stethoscope, label: 'Hospitals & Clinics' },
-  { icon: Scissors, label: 'Salons & Studios' },
-  { icon: FlaskConical, label: 'Diagnostic Labs' },
-  { icon: Wrench, label: 'Repair & Auto Centers' },
-  { icon: Briefcase, label: 'Consultations' },
-  { icon: Landmark, label: 'Civic & Service Desks' },
-  { icon: Users, label: 'Walk-in Reception' },
+  { icon: Stethoscope, label: 'Hospitals & Clinics', query: 'Clinic' },
+  { icon: Scissors, label: 'Salons & Studios', query: 'Salon' },
+  { icon: FlaskConical, label: 'Diagnostic Labs', query: 'Lab' },
+  { icon: Wrench, label: 'Repair & Auto Centers', query: 'Repair' },
+  { icon: Briefcase, label: 'Consultations', query: 'Consult' },
+  { icon: Landmark, label: 'Civic & Service Desks', query: 'Service' },
+  { icon: Users, label: 'Walk-in Reception', query: '' },
 ];
+
+const FAQ_ITEMS = [
+  {
+    q: 'Do customers need to download an app?',
+    a: 'No. Everything opens directly in their phone browser when they scan your QR code or search your business name.',
+  },
+  {
+    q: 'What if someone closes the browser tab by mistake?',
+    a: 'Their spot stays safe in line. They can pull their live ticket right back up using their phone number.',
+  },
+  {
+    q: 'How fast can a clinic, salon, or shop get started?',
+    a: 'Under 2 minutes. Sign in, add your desk or service name, print the ready-made QR card, and start calling tokens.',
+  },
+];
+
+/* Crisp stylized QR tile (real finder squares + live emerald center) */
+const MiniQrGraphic = () => (
+  <div className="shrink-0 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white dark:bg-[#09090B] border border-zinc-200/80 dark:border-white/10 p-2.5 flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:border-emerald-500/40 transition-all duration-300">
+    <svg viewBox="0 0 48 48" className="w-full h-full" aria-hidden="true">
+      {/* Top-left finder */}
+      <rect x="2" y="2" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-[#09090B] dark:text-white" />
+      <rect x="6" y="6" width="6" height="6" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      {/* Top-right finder */}
+      <rect x="32" y="2" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-[#09090B] dark:text-white" />
+      <rect x="36" y="6" width="6" height="6" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      {/* Bottom-left finder */}
+      <rect x="2" y="32" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-[#09090B] dark:text-white" />
+      <rect x="6" y="36" width="6" height="6" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      {/* Clean data modules */}
+      <rect x="21" y="4" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="21" y="12" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="4" y="21" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="12" y="21" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      {/* Brand emerald focal dot */}
+      <rect x="20.5" y="20.5" width="7" height="7" rx="2" fill="#10B981" />
+      <rect x="32" y="21" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="41" y="21" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="21" y="32" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="21" y="41" width="4" height="4" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="32" y="32" width="5" height="5" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="40" y="32" width="5" height="5" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="32" y="40" width="5" height="5" rx="1" fill="currentColor" className="text-[#09090B] dark:text-white" />
+      <rect x="40" y="40" width="5" height="5" rx="1" fill="#10B981" opacity="0.65" />
+    </svg>
+  </div>
+);
+
+/* Compact interactive Owner Desk mockup for business visitors */
+const OWNER_INITIAL = [
+  { id: 42, token: 'A-42', name: 'Riya S.', service: 'General Checkup' },
+  { id: 43, token: 'A-43', name: 'Arjun M.', service: 'Follow-up' },
+  { id: 44, token: 'A-44', name: 'Neha K.', service: 'Lab Pickup' },
+];
+
+const OwnerDeskPreview = () => {
+  const [line, setLine] = useState(OWNER_INITIAL);
+  const [nextNum, setNextNum] = useState(45);
+  const [served, setServed] = useState(14);
+  const names = ['Vikram P.', 'Ananya R.', 'Kabir D.', 'Meera T.'];
+
+  const handleCallNext = () => {
+    setServed((s) => s + 1);
+    setLine((prev) => {
+      const rest = prev.slice(1);
+      const guest = names[nextNum % names.length];
+      return [...rest, { id: nextNum, token: `A-${nextNum}`, name: guest, service: 'Walk-in' }];
+    });
+    setNextNum((n) => n + 1);
+  };
+
+  const current = line[0];
+  const waiting = line.slice(1);
+
+  return (
+    <div className="rounded-2xl bg-[#09090B] text-white border border-white/10 p-5 sm:p-6 shadow-card-hover">
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-400">
+            Counter 01 · Owner Desk
+          </div>
+          <div className="text-sm font-semibold mt-0.5">Live Queue View</div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-[10.5px] font-mono text-emerald-400">
+          <LiveSignalDot color="emerald" size="sm" className="scale-75" />
+          {served} served
+        </span>
+      </div>
+
+      {/* Currently serving row */}
+      <div className="mt-4 p-4 rounded-xl bg-white/[0.05] border border-emerald-500/25 flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+            Now Serving
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-baseline gap-2.5 mt-0.5"
+            >
+              <span className="font-mono text-2xl font-bold tabular-nums">{current.token}</span>
+              <span className="text-xs text-zinc-300 truncate">{current.name}</span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <button
+          type="button"
+          onClick={handleCallNext}
+          className="px-3.5 py-2 rounded-full bg-[#10B981] hover:bg-[#34D399] text-[#09090B] text-xs font-semibold transition-colors cursor-pointer active:scale-95 shrink-0"
+        >
+          Call Next →
+        </button>
+      </div>
+
+      {/* Waiting rows */}
+      <div className="mt-3 space-y-2">
+        {waiting.map((w, idx) => (
+          <motion.div
+            key={w.id}
+            layout
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="font-mono font-semibold text-zinc-300 tabular-nums">{w.token}</span>
+              <span className="text-zinc-400 truncate">{w.name}</span>
+            </div>
+            <span className="font-mono text-[10.5px] text-zinc-500 shrink-0">
+              {idx === 0 ? 'Next up' : 'Waiting'}
+            </span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export const LandingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [demoStage, setDemoStage] = useState(0);
   const [cycleKey, setCycleKey] = useState(0);
   const [chimePlayed, setChimePlayed] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
   const navigate = useNavigate();
 
   // Gentle auto-cycle for the live ticket preview (restarts on every manual stage selection)
@@ -142,51 +329,59 @@ export const LandingPage = () => {
       {/* -------------------------------------------------------------------- */}
       <section className="relative pt-6 sm:pt-10 pb-3 sm:pb-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-          {/* Left Column: Eyebrow, Crisp Display Headline, Subtitle */}
+          {/* Left Column: Quiet Eyebrow, Kinetic Masked Headline, Crisp Subtitle */}
           <div className="lg:col-span-7 text-left">
-            <BlurFade delay={0}>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-4"
+            >
               <Link
                 to="/customer"
-                className="group inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 dark:bg-white/[0.05] backdrop-blur-md border border-zinc-200/80 dark:border-white/10 shadow-2xs hover:border-emerald-500/45 transition-colors mb-5"
+                className="group inline-flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white transition-colors"
               >
                 <LiveSignalDot color="emerald" size="sm" />
-                <span className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.14em] text-zinc-700 dark:text-zinc-300">
-                  Real-time virtual queues · Zero app
-                </span>
-                <ArrowRight className="w-3 h-3 text-zinc-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
+                <span>Virtual queues · Zero app</span>
+                <ArrowRight className="w-3 h-3 text-zinc-400 group-hover:text-[#10B981] group-hover:translate-x-0.5 transition-all" />
               </Link>
-            </BlurFade>
+            </motion.div>
 
-            <BlurFade delay={0.06}>
-              <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-[-0.04em] leading-[1.03] text-[#09090B] dark:text-white">
-                Skip the line.
-                <br />
-                Keep{' '}
-                <span className="relative inline-block whitespace-nowrap">
-                  <span className="relative z-10 text-[#09090B] dark:text-white">
-                    your day
-                  </span>
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-0 right-0 bottom-1 sm:bottom-1.5 h-[0.26em] rounded-sm bg-emerald-400/35 dark:bg-emerald-400/30 origin-left -z-0"
-                  />
-                </span>
-                <span className="text-[#10B981]">.</span>
-              </h1>
-            </BlurFade>
+            <h1 className="text-[33px] sm:text-5xl lg:text-[64px] font-bold tracking-[-0.04em] leading-[1.06] text-[#09090B] dark:text-white">
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span
+                  className="block"
+                  initial={{ y: '105%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.65, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  Skip the line.
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pt-[0.02em] pb-[0.08em]">
+                <motion.span
+                  className="block whitespace-nowrap"
+                  initial={{ y: '105%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  Keep <HeroRotatingPhrase />
+                </motion.span>
+              </span>
+            </h1>
 
-            <BlurFade delay={0.14}>
-              <p className="mt-4 text-sm sm:text-base lg:text-[17px] text-zinc-600 dark:text-zinc-400 max-w-xl leading-relaxed">
-                Join clinic, salon, and service queues from your phone in seconds. Track your live position and walk in right when your counter chimes.
-              </p>
-            </BlurFade>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4 text-sm sm:text-base lg:text-[17px] text-zinc-600 dark:text-zinc-400 max-w-lg leading-relaxed"
+            >
+              Join clinic, salon, and desk queues from your phone. Walk in right when your turn chimes.
+            </motion.p>
           </div>
 
-          {/* Right Column: Search Widget, Secondary Action & Live Specs */}
-          <div className="lg:col-span-5 lg:pb-1 space-y-3.5">
+          {/* Right Column: Clean Search Widget & Secondary Action */}
+          <div className="lg:col-span-5 lg:pb-1 space-y-3">
             <BlurFade delay={0.2}>
               <BorderBeamContainer
                 subtle
@@ -200,14 +395,15 @@ export const LandingPage = () => {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search clinics, salons, labs..."
-                    className="flex-1 min-w-0 py-2.5 px-1 text-sm bg-transparent text-[#09090B] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
+                    placeholder="Search clinics, salons..."
+                    className="flex-1 min-w-0 py-2.5 px-1 text-[16px] sm:text-sm bg-transparent text-[#09090B] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
                   />
                   <ShimmerButton
                     type="submit"
-                    className="!rounded-xl !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-sm shrink-0"
+                    className="!rounded-xl !px-3.5 sm:!px-5 !py-2.5 !text-xs sm:!text-sm shrink-0"
                   >
-                    <span>Find Queue</span>
+                    <span className="sm:hidden">Search</span>
+                    <span className="hidden sm:inline">Find Queue</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </ShimmerButton>
                 </form>
@@ -216,39 +412,27 @@ export const LandingPage = () => {
 
             <BlurFade
               delay={0.26}
-              className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5"
+              className="flex flex-wrap items-center gap-2 pt-0.5"
             >
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/customer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#09090B] dark:text-zinc-100 bg-white dark:bg-white/[0.05] hover:bg-zinc-50 dark:hover:bg-white/[0.1] border border-zinc-200/80 dark:border-white/10 shadow-2xs transition-all"
-                >
-                  <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Browse Live Queues</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={playPreviewChime}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white hover:bg-zinc-900/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
-                >
-                  <Volume2
-                    className={`w-3.5 h-3.5 ${
-                      chimePlayed ? 'text-emerald-500 animate-bounce' : ''
-                    }`}
-                  />
-                  <span>{chimePlayed ? 'Played' : 'Test chime'}</span>
-                </button>
-              </div>
-
-              <div className="hidden sm:flex items-center gap-2.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                <span>No app needed</span>
-                <span className="text-zinc-300 dark:text-zinc-700">·</span>
-                <span>Fair order</span>
-                <span className="text-zinc-300 dark:text-zinc-700">·</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                  Live updates
-                </span>
-              </div>
+              <Link
+                to="/customer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#09090B] dark:text-zinc-100 bg-white/80 dark:bg-white/[0.05] hover:bg-white dark:hover:bg-white/[0.1] border border-zinc-200/80 dark:border-white/10 transition-colors"
+              >
+                <Users className="w-3.5 h-3.5 text-[#10B981]" />
+                <span>Browse Live Queues</span>
+              </Link>
+              <button
+                type="button"
+                onClick={playPreviewChime}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-mono text-zinc-500 dark:text-zinc-400 hover:text-[#09090B] dark:hover:text-white hover:bg-zinc-900/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+              >
+                <Volume2
+                  className={`w-3.5 h-3.5 ${
+                    chimePlayed ? 'text-[#10B981] animate-bounce' : ''
+                  }`}
+                />
+                <span>{chimePlayed ? 'Played' : 'Test chime'}</span>
+              </button>
             </BlurFade>
           </div>
         </div>
@@ -262,9 +446,9 @@ export const LandingPage = () => {
       </section>
 
       {/* -------------------------------------------------------------------- */}
-      {/* 2. LIVE BENTO PRODUCT PREVIEW (themeocean + Vasnev.art + Autopilot) */}
+      {/* 2. LIVE BENTO PRODUCT PREVIEW                                        */}
       {/* -------------------------------------------------------------------- */}
-      <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-12 sm:pt-16 pb-16 sm:pb-24">
+      <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-10 sm:pt-14 pb-14 sm:pb-20">
         <BlurFade delay={0.12}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* Interactive Live Ticket Pass Demo (7 cols) */}
@@ -272,7 +456,7 @@ export const LandingPage = () => {
               duration={8}
               radius="rounded-3xl"
               className="lg:col-span-7 shadow-card-hover"
-              innerClassName="bg-[#09090B] text-white p-6 sm:p-8 flex flex-col justify-between overflow-hidden"
+              innerClassName="bg-[#09090B] text-white p-5 sm:p-8 flex flex-col justify-between overflow-hidden"
             >
               {/* Inner subtle radial glow */}
               <div
@@ -294,7 +478,7 @@ export const LandingPage = () => {
                         key={label}
                         type="button"
                         onClick={() => handleSelectStage(idx)}
-                        className={`relative px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`relative px-3.5 py-1.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                           demoStage === idx ? 'text-[#09090B]' : 'text-zinc-400 hover:text-white'
                         }`}
                       >
@@ -394,30 +578,29 @@ export const LandingPage = () => {
                   <Radio className="w-3.5 h-3.5 text-emerald-400" />
                   Updates live on your phone
                 </span>
-                <button
-                  type="button"
-                  onClick={playPreviewChime}
-                  className="text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                <Link
+                  to="/customer"
+                  className="text-emerald-400 hover:text-emerald-300 transition-colors"
                 >
-                  Tap to hear turn chime →
-                </button>
+                  See live queues →
+                </Link>
               </div>
             </BorderBeamContainer>
 
-            {/* Live Analytics Bento Card (5 cols — Vasnev.art inspired) */}
-            <SpotlightCard className="lg:col-span-5 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+            {/* Daily Busy Hours Card (5 cols — plain-language preview) */}
+            <SpotlightCard className="lg:col-span-5 rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-                      Queue Throughput
+                      Busy hours
                     </div>
                     <h2 className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white mt-0.5">
-                      Real-time load curve
+                      Sample daily queue flow
                     </h2>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-mono font-semibold border border-emerald-500/20">
-                    -38% wait
+                    Preview
                   </span>
                 </div>
 
@@ -427,26 +610,26 @@ export const LandingPage = () => {
               <div className="mt-6 pt-5 border-t border-zinc-200/70 dark:border-white/[0.07] grid grid-cols-3 gap-3 text-center">
                 <div>
                   <div className="text-xl font-bold tabular-nums text-[#09090B] dark:text-white">
-                    <AnimatedCounter value={0} />
-                  </div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
-                    Downloads
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                    <AnimatedCounter value={100} suffix="%" />
-                  </div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
-                    Fair order
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xl font-bold tabular-nums text-[#09090B] dark:text-white">
                     <AnimatedCounter value={5} suffix="s" />
                   </div>
                   <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
                     To join
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <AnimatedCounter value={1} />
+                  </div>
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
+                    QR scan
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xl font-bold tabular-nums text-[#09090B] dark:text-white">
+                    <AnimatedCounter value={0} />
+                  </div>
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
+                    App installs
                   </div>
                 </div>
               </div>
@@ -456,21 +639,25 @@ export const LandingPage = () => {
       </section>
 
       {/* -------------------------------------------------------------------- */}
-      {/* 3. INFINITE MARQUEE OF SUPPORTED VENUES                              */}
+      {/* 3. CLICKABLE INFINITE MARQUEE OF SUPPORTED VENUES                    */}
       {/* -------------------------------------------------------------------- */}
-      <BlurFade className="py-7 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/60 dark:bg-white/[0.015]">
+      <BlurFade className="py-6 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/60 dark:bg-white/[0.015]">
         <InfiniteMarquee
           speed="28s"
           items={VENUE_TYPES.map((v, idx) => {
             const Icon = v.icon;
+            const href = v.query
+              ? `/customer/organizations?search=${encodeURIComponent(v.query)}`
+              : '/customer/organizations';
             return (
-              <div
+              <Link
                 key={idx}
-                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.07] text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                to={href}
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-zinc-50 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.08] border border-zinc-200/70 dark:border-white/[0.07] hover:border-emerald-500/40 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-colors"
               >
                 <Icon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{v.label}</span>
-              </div>
+              </Link>
             );
           })}
         />
@@ -479,8 +666,8 @@ export const LandingPage = () => {
       {/* -------------------------------------------------------------------- */}
       {/* 4. FEATURES BENTO GRID (SpotlightCards with subtle motion)           */}
       {/* -------------------------------------------------------------------- */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <BlurFade className="max-w-2xl mb-12">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <BlurFade className="max-w-2xl mb-10">
           <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400 mb-3">
             Simple for everyone
           </div>
@@ -492,7 +679,7 @@ export const LandingPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
           {/* Card 1: Instant QR (4 cols) */}
           <BlurFade delay={0.05} className="md:col-span-4">
-            <SpotlightCard className="h-full p-7 sm:p-8 flex flex-col justify-between">
+            <SpotlightCard className="group h-full p-5 sm:p-8 flex flex-col justify-between">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
                 <div className="max-w-md">
                   <div className="w-10 h-10 rounded-xl bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] flex items-center justify-center mb-5">
@@ -502,27 +689,11 @@ export const LandingPage = () => {
                     Scan Once, Join the Line
                   </h3>
                   <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                    Place a ready-to-print QR card at your counter or door. Customers scan with their phone camera and get a ticket in 5 seconds — no downloads, no passwords.
+                    Place a ready-to-print QR card at your counter or door. Customers scan with their phone camera and get a ticket instantly — no passwords needed.
                   </p>
                 </div>
 
-                {/* Mini visual QR preview tile */}
-                <div className="shrink-0 w-28 h-28 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 p-3 flex flex-col items-center justify-center gap-1.5 group-hover:scale-105 transition-transform duration-300">
-                  <div className="grid grid-cols-5 gap-1 w-full h-full">
-                    {[1,1,1,0,1, 1,0,1,1,0, 1,1,0,1,1, 0,1,1,0,1, 1,0,1,1,1].map((on, i) => (
-                      <div
-                        key={i}
-                        className={`rounded-[2px] ${
-                          on
-                            ? i === 12
-                              ? 'bg-[#10B981]'
-                              : 'bg-[#09090B] dark:bg-white'
-                            : 'bg-zinc-200/70 dark:bg-zinc-800'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
+                <MiniQrGraphic />
               </div>
 
               <div className="mt-6 pt-5 border-t border-zinc-100 dark:border-white/[0.06] flex flex-wrap gap-2">
@@ -632,56 +803,55 @@ export const LandingPage = () => {
       </section>
 
       {/* -------------------------------------------------------------------- */}
-      {/* 5. SCROLLABLE 3-STEP JOURNEY RAIL                                    */}
+      {/* 5. 3-STEP JOURNEY (clean stack on mobile, visible rail on desktop)   */}
       {/* -------------------------------------------------------------------- */}
-      <section className="py-20 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/70 dark:bg-[#0C0C0F]">
+      <section className="py-14 sm:py-20 border-y border-zinc-200/70 dark:border-white/[0.06] bg-white/70 dark:bg-[#0C0C0F]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <BlurFade className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-            <div>
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-                How it flows
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#09090B] dark:text-white mt-2">
-                Three calm steps from entry to counter.
-              </h2>
-            </div>
-            <span className="md:hidden text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              Swipe horizontally on mobile →
+          <BlurFade className="max-w-2xl mb-10">
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+              How it flows
             </span>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#09090B] dark:text-white mt-2">
+              Three calm steps from entry to counter.
+            </h2>
           </BlurFade>
 
-          <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2">
-            <div className="min-w-[780px] md:min-w-full relative">
-              {/* Hairline progress rail */}
-              <div className="hidden md:block absolute top-6 left-12 right-12 h-[1px] bg-zinc-200 dark:bg-white/10" />
-              <div className="grid grid-cols-3 gap-6">
-                {[
-                  {
-                    step: '01',
-                    title: 'Scan or Search',
-                    desc: 'Scan the counter QR standee or search your clinic/salon online. Grab a numbered virtual pass instantly.',
-                    accent: 'bg-[#09090B] dark:bg-white text-white dark:text-[#09090B]',
-                  },
-                  {
-                    step: '02',
-                    title: 'Roam Freely',
-                    desc: 'Watch live wait time and people ahead tick down in real time from your car, café, or waiting lounge.',
-                    accent: 'bg-[#FF5A1F] text-white',
-                  },
-                  {
-                    step: '03',
-                    title: 'Hear the Chime',
-                    desc: 'When you’re next, your ticket lights up with a crisp airport chime and counter prompt. Walk straight in.',
-                    accent: 'bg-[#10B981] text-[#09090B]',
-                  },
-                ].map((item, idx) => (
-                  <BlurFade key={item.step} delay={idx * 0.08}>
-                    <div className="relative h-full p-6 rounded-2xl bg-[#F8F9FA] dark:bg-[#111114] border border-zinc-200/80 dark:border-white/[0.08]">
-                      <div
-                        className={`relative z-10 inline-flex items-center justify-center w-11 h-11 rounded-xl font-mono text-sm font-bold shadow-sm mb-5 ${item.accent}`}
-                      >
-                        {item.step}
-                      </div>
+          <div className="relative">
+            {/* Visible horizontal dashed rail connecting step badges on desktop */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-[22px] left-6 right-1/3 border-t border-dashed border-zinc-300 dark:border-white/15 z-0"
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[
+                {
+                  step: '01',
+                  title: 'Scan or Search',
+                  desc: 'Scan the counter QR standee or search your clinic/salon online. Grab a numbered virtual pass instantly.',
+                  accent: 'bg-[#09090B] dark:bg-white text-white dark:text-[#09090B]',
+                },
+                {
+                  step: '02',
+                  title: 'Roam Freely',
+                  desc: 'Watch live wait time and people ahead tick down in real time from your car, café, or waiting lounge.',
+                  accent: 'bg-[#FF5A1F] text-white',
+                },
+                {
+                  step: '03',
+                  title: 'Hear the Chime',
+                  desc: 'When you’re next, your ticket lights up with a crisp sound alert and counter prompt. Walk straight in.',
+                  accent: 'bg-[#10B981] text-[#09090B]',
+                },
+              ].map((item, idx) => (
+                <BlurFade key={item.step} delay={idx * 0.08}>
+                  <div className="relative flex flex-col h-full">
+                    <div
+                      className={`relative z-10 inline-flex items-center justify-center w-11 h-11 rounded-xl font-mono text-sm font-bold shadow-sm mb-4 ring-4 ring-white/90 dark:ring-[#0C0C0F] ${item.accent}`}
+                    >
+                      {item.step}
+                    </div>
+                    <div className="flex-1 p-6 rounded-2xl bg-[#F8F9FA] dark:bg-[#111114] border border-zinc-200/80 dark:border-white/[0.08]">
                       <h3 className="text-lg font-semibold tracking-tight text-[#09090B] dark:text-white">
                         {item.title}
                       </h3>
@@ -689,23 +859,126 @@ export const LandingPage = () => {
                         {item.desc}
                       </p>
                     </div>
-                  </BlurFade>
-                ))}
-              </div>
+                  </div>
+                </BlurFade>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* -------------------------------------------------------------------- */}
+      {/* 5B. FOR BUSINESSES / OWNERS SHOWCASE (interactive mini desk)         */}
+      {/* -------------------------------------------------------------------- */}
+      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <BlurFade className="lg:col-span-6 space-y-5">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
+              For businesses
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#09090B] dark:text-white leading-[1.08]">
+              Run your entire line from one calm screen.
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-lg leading-relaxed">
+              No extra hardware or training. Open your desk on any phone or laptop and keep your lobby relaxed all day.
+            </p>
+            <ul className="space-y-3 pt-1 text-sm text-zinc-700 dark:text-zinc-300">
+              {[
+                { icon: BellRing, text: 'Call the next guest in one tap with instant chime alert' },
+                { icon: QrCode, text: 'Download & print your counter QR standee anytime' },
+                { icon: RotateCcw, text: 'Reset token numbers fresh to #1 every morning' },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.text} className="flex items-center gap-3">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <Icon className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{item.text}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="pt-2">
+              <Link
+                to="/organization/register"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] hover:opacity-90 transition-opacity"
+              >
+                <span>Create Free Account</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </BlurFade>
+
+          <BlurFade delay={0.1} className="lg:col-span-6">
+            <OwnerDeskPreview />
+          </BlurFade>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------------- */}
+      {/* 5C. COMPACT FAQ ACCORDION                                            */}
+      {/* -------------------------------------------------------------------- */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <BlurFade className="text-center mb-8">
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 mb-2">
+            Common questions
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#09090B] dark:text-white">
+            Quick answers before you jump in.
+          </h2>
+        </BlurFade>
+
+        <div className="divide-y divide-zinc-200/80 dark:divide-white/[0.08] border-y border-zinc-200/80 dark:border-white/[0.08]">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div key={item.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                >
+                  <span className="text-sm sm:text-base font-medium text-[#09090B] dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    {item.q}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#10B981]' : ''
+                    }`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <p className="pb-5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+                        {item.a}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------------- */}
       {/* 6. HIGH-CONTRAST FINAL CTA CARD                                      */}
       {/* -------------------------------------------------------------------- */}
-      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <BlurFade>
           <BorderBeamContainer
             duration={9}
             radius="rounded-[32px]"
-            innerClassName="relative overflow-hidden bg-[#09090B] text-white p-8 sm:p-14"
+            innerClassName="relative overflow-hidden bg-[#09090B] text-white p-6 sm:p-14"
           >
             <div
               aria-hidden="true"
@@ -730,16 +1003,16 @@ export const LandingPage = () => {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link to="/organization/register">
-                  <ShimmerButton variant="emerald" className="!px-7 !py-3.5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
+                <Link to="/organization/register" className="w-full sm:w-auto">
+                  <ShimmerButton variant="emerald" className="w-full sm:w-auto justify-center !px-7 !py-3.5">
                     <span>Launch Your Queue</span>
                     <ArrowRight className="w-4 h-4" />
                   </ShimmerButton>
                 </Link>
                 <Link
-                  to="/customer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
+                  to="/customer/organizations"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
                 >
                   <span>Explore Directory</span>
                 </Link>

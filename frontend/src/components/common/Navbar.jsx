@@ -157,7 +157,7 @@ export const Navbar = () => {
               onClick={toggleTheme}
               aria-label="Toggle theme"
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-[#09090B] dark:hover:text-white hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-[#09090B] dark:hover:text-white hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer"
             >
               {isDark ? <Sun className="w-[15px] h-[15px] text-amber-400" /> : <Moon className="w-[15px] h-[15px]" />}
             </button>
@@ -204,7 +204,7 @@ export const Navbar = () => {
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-menu"
-              className="md:hidden w-8 h-8 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer shrink-0"
+              className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.09] transition-colors cursor-pointer shrink-0"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {mobileOpen ? (
