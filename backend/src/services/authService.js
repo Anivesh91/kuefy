@@ -75,7 +75,13 @@ const loginOwner = async ({ email, password }) => {
   }
 
   if (user.status !== 'ACTIVE') {
-    throw new ApiError(403, 'Account is inactive or suspended.');
+    throw new ApiError(
+      403,
+      'Your account has been suspended by the administrator. Please contact support.',
+      [],
+      '',
+      'ACCOUNT_SUSPENDED'
+    );
   }
 
   const isMatch = await user.comparePassword(password);
@@ -140,7 +146,13 @@ const googleAuthOwner = async ({ credential, accessToken } = {}) => {
 
   if (user) {
     if (user.status !== 'ACTIVE') {
-      throw new ApiError(403, 'Account is inactive or suspended.');
+      throw new ApiError(
+        403,
+        'Your account has been suspended by the administrator. Please contact support.',
+        [],
+        '',
+        'ACCOUNT_SUSPENDED'
+      );
     }
 
     if (!user.googleId) user.googleId = googleId;

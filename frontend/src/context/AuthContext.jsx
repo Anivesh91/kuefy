@@ -34,41 +34,49 @@ export const AuthProvider = ({ children }) => {
     };
     window.addEventListener('kuefy:unauthorized', handleUnauthorized);
 
-    // 2. Tab focus / Window re-check: verifies user validity when returning to the tab
+    // 2. Tab focus + gentle visibility-aware check: kicks out suspended/deleted owners promptly
     let lastFocusCheck = 0;
-    const handleFocus = async () => {
+    const verifyActiveSession = async (force = false) => {
       const now = Date.now();
-      if (now - lastFocusCheck < 10000) return;
+      if (!force && now - lastFocusCheck < 10000) return;
       lastFocusCheck = now;
 
       const token = localStorage.getItem('kuefy_token');
-      if (token) {
-        try {
-          const res = await authApi.getMe();
-          if (res?.data?.user) {
-            setUser(res.data.user);
-          } else {
-            setUser(null);
-            localStorage.removeItem('kuefy_token');
-          }
-        } catch {
+      if (!token) return;
+      if (document.visibilityState === 'hidden') return;
+
+      try {
+        const res = await authApi.getMe();
+        if (res?.data?.user) {
+          setUser(res.data.user);
+        } else {
           setUser(null);
           localStorage.removeItem('kuefy_token');
-          if (
-            window.location.pathname.startsWith('/organization/') &&
-            !window.location.pathname.includes('/login') &&
-            !window.location.pathname.includes('/register')
-          ) {
-            window.location.href = '/organization/login?expired=true';
-          }
         }
+      } catch (err) {
+        // Interceptor already clears token and redirects with ?reason=suspended|deleted or ?expired=true
+        setUser(null);
+        localStorage.removeItem('kuefy_token');
       }
     };
+
+    const handleFocus = () => verifyActiveSession(false);
     window.addEventListener('focus', handleFocus);
+
+    const intervalId = setInterval(() => {
+      if (
+        window.location.pathname.startsWith('/organization/') &&
+        !window.location.pathname.includes('/login') &&
+        !window.location.pathname.includes('/register')
+      ) {
+        verifyActiveSession(true);
+      }
+    }, 15000);
 
     return () => {
       window.removeEventListener('kuefy:unauthorized', handleUnauthorized);
       window.removeEventListener('focus', handleFocus);
+      clearInterval(intervalId);
     };
   }, []);
 

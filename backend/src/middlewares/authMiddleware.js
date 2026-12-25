@@ -27,11 +27,25 @@ const protectOwner = async (req, res, next) => {
     const user = await User.findById(decoded.id);
 
     if (!user) {
-      throw new ApiError(401, 'User associated with this token no longer exists.');
+      res.clearCookie('token');
+      throw new ApiError(
+        401,
+        'Your account has been deleted or removed by the administrator.',
+        [],
+        '',
+        'ACCOUNT_DELETED'
+      );
     }
 
     if (user.status !== 'ACTIVE') {
-      throw new ApiError(403, 'Your account is suspended. Please contact support.');
+      res.clearCookie('token');
+      throw new ApiError(
+        403,
+        'Your account has been suspended by the administrator. Please contact support.',
+        [],
+        '',
+        'ACCOUNT_SUSPENDED'
+      );
     }
 
     req.user = user;

@@ -15,6 +15,7 @@ import {
   EyeOff,
   AlertCircle,
   ShieldCheck,
+  ShieldBan,
   ArrowLeft,
   ArrowRight,
   X,
@@ -70,10 +71,18 @@ export const LoginPage = ({ initialMode }) => {
   const [error, setError] = useState('');
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
+  const [accountNotice, setAccountNotice] = useState(null); // { type: 'suspended' | 'deleted' }
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get('expired') === 'true') setSessionExpiredNotice(true);
+    const reason = params.get('reason');
+    if (reason === 'suspended' || reason === 'deleted') {
+      setAccountNotice({ type: reason });
+      setSessionExpiredNotice(false);
+    } else if (params.get('expired') === 'true') {
+      setSessionExpiredNotice(true);
+      setAccountNotice(null);
+    }
   }, [location.search]);
 
   useEffect(() => {
@@ -98,12 +107,14 @@ export const LoginPage = ({ initialMode }) => {
     setMode(newMode);
     setError('');
     setSessionExpiredNotice(false);
+    setAccountNotice(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSessionExpiredNotice(false);
+    setAccountNotice(null);
 
     if (mode === 'register') {
       if (!name.trim()) {
@@ -137,7 +148,11 @@ export const LoginPage = ({ initialMode }) => {
         } catch {}
         navigate('/organization/dashboard');
       } catch (err) {
-        setError(err.message || 'Login failed. Please check your credentials.');
+        if (err.code === 'ACCOUNT_SUSPENDED') {
+          setAccountNotice({ type: 'suspended' });
+        } else {
+          setError(err.message || 'Login failed. Please check your credentials.');
+        }
       } finally {
         setLoading(false);
       }
@@ -153,7 +168,11 @@ export const LoginPage = ({ initialMode }) => {
         if (res?.isNewUser) navigate('/organization/setup');
         else navigate('/organization/dashboard');
       } catch (err) {
-        setError(err.message || 'Google sign-in failed. Please try again.');
+        if (err.code === 'ACCOUNT_SUSPENDED') {
+          setAccountNotice({ type: 'suspended' });
+        } else {
+          setError(err.message || 'Google sign-in failed. Please try again.');
+        }
       } finally {
         setLoading(false);
       }
@@ -320,6 +339,30 @@ export const LoginPage = ({ initialMode }) => {
               </span>
             </div>
           </div>
+
+          {accountNotice?.type === 'suspended' && (
+            <div className="p-3.5 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5">
+              <ShieldBan className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+              <div>
+                <div className="font-semibold">Account Suspended</div>
+                <div className="opacity-90 mt-0.5">
+                  Your account has been suspended by the administrator. Please contact support to restore access.
+                </div>
+              </div>
+            </div>
+          )}
+
+          {accountNotice?.type === 'deleted' && (
+            <div className="p-3.5 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+              <div>
+                <div className="font-semibold">Account Removed</div>
+                <div className="opacity-90 mt-0.5">
+                  Your account has been deleted or removed by the administrator. You can create a new account if needed.
+                </div>
+              </div>
+            </div>
+          )}
 
           {sessionExpiredNotice && (
             <div className="p-3 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-xs flex items-center gap-2">
