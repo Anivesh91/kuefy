@@ -164,7 +164,7 @@ export const DashboardPage = () => {
             <button
               type="button"
               onClick={() => setShowQrModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-[#111114] text-[#09090B] dark:text-white border border-zinc-200 dark:border-white/10 hover:border-zinc-400 dark:hover:border-white/25 text-xs font-semibold rounded-full shadow-2xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-[#111114] text-[#09090B] dark:text-white border border-zinc-200 dark:border-white/10 hover:border-zinc-400 dark:hover:border-white/25 text-xs font-semibold rounded-full transition-all cursor-pointer"
             >
               <QrCode className="w-4 h-4 text-emerald-500" />
               <span>QR Standee</span>

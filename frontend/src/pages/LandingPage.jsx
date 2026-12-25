@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { playChime } from '../utils/playChime';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -36,6 +36,7 @@ import {
   LiveSignalDot,
 } from '../components/ui/kuefy-primitives';
 import { QueueCrowdView } from '../components/ui/queue-crowd-view';
+import { QuickQueueFinderModal } from '../components/customer/QuickQueueFinderModal';
 
 const HERO_PHRASES = ['your day.', 'your time.', 'your calm.', 'your pace.'];
 
@@ -273,12 +274,23 @@ const OwnerDeskPreview = () => {
 };
 
 export const LandingPage = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [finderOpen, setFinderOpen] = useState(false);
   const [demoStage, setDemoStage] = useState(0);
   const [cycleKey, setCycleKey] = useState(0);
   const [chimePlayed, setChimePlayed] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
-  const navigate = useNavigate();
+
+  // Global Cmd+K / Ctrl+K shortcut to open the quick queue finder
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setFinderOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Gentle auto-cycle for the live ticket preview (restarts on every manual stage selection)
   useEffect(() => {
@@ -299,15 +311,6 @@ export const LandingPage = () => {
     setDemoStage(idx);
     setCycleKey((k) => k + 1);
     if (idx === 1) playPreviewChime();
-  };
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchTerm.trim()) {
-      navigate(`/customer/organizations?search=${encodeURIComponent(searchTerm.trim())}`);
-    } else {
-      navigate('/customer');
-    }
   };
 
   const currentDemo = DEMO_STEPS[demoStage];
@@ -389,24 +392,39 @@ export const LandingPage = () => {
                 radius="rounded-2xl"
                 innerClassName="bg-white dark:bg-[#111114] p-1.5 shadow-card"
               >
-                <form onSubmit={handleSearch} className="flex items-center gap-2">
-                  <Search className="w-4 h-4 text-zinc-400 ml-3 shrink-0" />
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search clinics, salons..."
-                    className="flex-1 min-w-0 py-2.5 px-1 text-[16px] sm:text-sm bg-transparent text-[#09090B] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
-                  />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setFinderOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setFinderOpen(true);
+                    }
+                  }}
+                  aria-label="Open quick queue search"
+                  className="group flex items-center gap-2 cursor-pointer select-none"
+                >
+                  <Search className="w-4 h-4 text-zinc-400 group-hover:text-[#10B981] ml-3 shrink-0 transition-colors" />
+                  <span className="flex-1 min-w-0 py-2.5 px-1 text-left text-sm text-zinc-400 dark:text-zinc-500 truncate">
+                    Search clinics, salons...
+                  </span>
+                  <kbd className="hidden xl:inline-flex items-center px-1.5 h-6 rounded-md border border-zinc-200 dark:border-white/10 bg-zinc-100/80 dark:bg-white/[0.05] font-mono text-[10px] font-medium text-zinc-500 dark:text-zinc-400 mr-1 shrink-0">
+                    ⌘K
+                  </kbd>
                   <ShimmerButton
-                    type="submit"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFinderOpen(true);
+                    }}
                     className="!rounded-xl !px-3.5 sm:!px-5 !py-2.5 !text-xs sm:!text-sm shrink-0"
                   >
                     <span className="sm:hidden">Search</span>
                     <span className="hidden sm:inline">Find Queue</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </ShimmerButton>
-                </form>
+                </div>
               </BorderBeamContainer>
             </BlurFade>
 
@@ -1021,6 +1039,12 @@ export const LandingPage = () => {
           </BorderBeamContainer>
         </BlurFade>
       </section>
+
+      {/* Raycast / Linear-style Live Quick Queue Finder Modal */}
+      <QuickQueueFinderModal
+        isOpen={finderOpen}
+        onClose={() => setFinderOpen(false)}
+      />
     </div>
   );
 };

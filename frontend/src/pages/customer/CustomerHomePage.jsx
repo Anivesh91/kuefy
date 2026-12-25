@@ -111,7 +111,7 @@ export const CustomerHomePage = () => {
         <button
           type="button"
           onClick={() => setIsFindTicketOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#111114] border border-zinc-200 dark:border-white/10 hover:border-zinc-400 dark:hover:border-white/25 text-xs font-semibold text-[#09090B] dark:text-white shadow-2xs transition-all cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#111114] border border-zinc-200 dark:border-white/10 hover:border-zinc-400 dark:hover:border-white/25 text-xs font-semibold text-[#09090B] dark:text-white transition-all cursor-pointer self-start sm:self-auto"
         >
           <Ticket className="w-4 h-4 text-[#FF5A1F]" />
           <span>Find My Active Ticket</span>
