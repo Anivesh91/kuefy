@@ -89,16 +89,17 @@ const VENUE_TYPES = [
 export const LandingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [demoStage, setDemoStage] = useState(0);
+  const [cycleKey, setCycleKey] = useState(0);
   const [chimePlayed, setChimePlayed] = useState(false);
   const navigate = useNavigate();
 
-  // Gentle auto-cycle for the live ticket preview (resets when user interacts)
+  // Gentle auto-cycle for the live ticket preview (restarts on every manual stage selection)
   useEffect(() => {
     const timer = setInterval(() => {
       setDemoStage((prev) => (prev + 1) % DEMO_STEPS.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, []);
+  }, [cycleKey]);
 
   const playPreviewChime = () => {
     if (playChime({ volume: 0.24, duration: 0.8, delay: 0.14 })) {
@@ -109,6 +110,7 @@ export const LandingPage = () => {
 
   const handleSelectStage = (idx) => {
     setDemoStage(idx);
+    setCycleKey((k) => k + 1);
     if (idx === 1) playPreviewChime();
   };
 

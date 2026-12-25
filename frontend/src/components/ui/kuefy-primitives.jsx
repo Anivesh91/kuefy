@@ -219,16 +219,23 @@ export const AnimatedCounter = ({ value = 0, prefix = '', suffix = '', duration 
 /* InfiniteMarquee (seamless horizontal marquee, pause on hover)              */
 /* -------------------------------------------------------------------------- */
 export const InfiniteMarquee = ({ items = [], speed = '30s', className = '' }) => {
-  const duplicated = [...items, ...items];
   return (
     <div className={`relative w-full overflow-hidden mask-fade-x group ${className}`}>
       <div
-        className="flex w-max items-center gap-4 animate-marquee group-hover:[animation-play-state:paused]"
+        className="flex w-max items-center animate-marquee group-hover:[animation-play-state:paused]"
         style={{ animationDuration: speed }}
       >
-        {duplicated.map((item, idx) => (
-          <div key={idx} className="shrink-0">
-            {item}
+        {[0, 1].map((groupIdx) => (
+          <div
+            key={groupIdx}
+            aria-hidden={groupIdx === 1}
+            className="flex shrink-0 items-center gap-4 pr-4"
+          >
+            {items.map((item, idx) => (
+              <div key={`${groupIdx}-${idx}`} className="shrink-0">
+                {item}
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -297,6 +304,7 @@ export const InteractiveWaitChart = ({ compact = false }) => {
             <button
               key={d.label}
               type="button"
+              aria-label={`${d.label}: ${d.served} served, approximately ${d.wait} minutes average wait`}
               onMouseEnter={() => setHoveredIdx(idx)}
               onFocus={() => setHoveredIdx(idx)}
               onClick={() => setHoveredIdx(idx)}

@@ -11,7 +11,7 @@ import { CATEGORY_LABELS } from '../../constants/categories';
 
 export const PublicOrgPage = () => {
   const { slug } = useParams();
-  const { socket, joinOrgRoom, leaveOrgRoom } = useSocket();
+  const { socket, isConnected, joinOrgRoom, leaveOrgRoom } = useSocket();
 
   const [organization, setOrganization] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -178,9 +178,15 @@ export const PublicOrgPage = () => {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-semibold self-start shrink-0">
-              <LiveSignalDot color="emerald" size="sm" />
-              <span>Live Updates</span>
+            <div
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-mono font-semibold self-start shrink-0 ${
+                isConnected
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+                  : 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400'
+              }`}
+            >
+              <LiveSignalDot color={isConnected ? 'emerald' : 'amber'} size="sm" />
+              <span>{isConnected ? 'Live Updates' : 'Reconnecting...'}</span>
             </div>
           </div>
         </div>

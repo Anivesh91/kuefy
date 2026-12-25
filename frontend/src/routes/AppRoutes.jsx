@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Component, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { LandingPage } from '../pages/LandingPage';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -44,9 +44,44 @@ const RouteFallback = () => (
   </div>
 );
 
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+          <h2 className="text-lg font-semibold text-[#09090B] dark:text-white">
+            Could not load this page
+          </h2>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-sm">
+            Please check your connection and reload to try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-full bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] text-xs font-semibold cursor-pointer hover:opacity-90 transition-opacity"
+          >
+            Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export const AppRoutes = () => {
   return (
-    <Suspense fallback={<RouteFallback />}>
+    <RouteErrorBoundary>
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
         {/* Landing Page */}
         <Route path="/" element={<LandingPage />} />
@@ -75,6 +110,7 @@ export const AppRoutes = () => {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </RouteErrorBoundary>
   );
 };

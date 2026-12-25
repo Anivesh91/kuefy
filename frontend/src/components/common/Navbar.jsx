@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
@@ -21,6 +21,8 @@ export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [hoveredPath, setHoveredPath] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuRef = useRef(null);
+  const toggleBtnRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -32,6 +34,29 @@ export const Navbar = () => {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMobileOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [mobileOpen]);
 
   const isAuthOrTicketPage =
     location.pathname === '/organization/login' ||
@@ -57,8 +82,9 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full px-4 sm:px-6 lg:px-8 pt-2.5 pb-1 pointer-events-none">
+      <div ref={menuRef} className="relative mx-auto max-w-7xl">
       {/* Ticket-Shaped Translucent Navbar (true transparent side notches + stub perforations) */}
-      <div className="pointer-events-auto relative mx-auto max-w-7xl rounded-xl overflow-hidden transition-all duration-300">
+      <div className="pointer-events-auto relative w-full rounded-xl overflow-hidden transition-all duration-300">
         {/* Masked frosted-glass background surface */}
         <div
           aria-hidden="true"
@@ -97,7 +123,7 @@ export const Navbar = () => {
           }`}
         />
 
-        <div className="relative z-10 px-5 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="relative z-10 px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left Stub: Brand Mark */}
           <div className="flex items-center gap-4 shrink-0">
             <Link to="/" className="flex items-center gap-2.5 group shrink-0">
@@ -179,18 +205,20 @@ export const Navbar = () => {
             </button>
 
             {isAuthenticated ? (
-              <div className="hidden sm:flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <Link
                   to="/organization/dashboard"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] hover:opacity-90 transition-opacity"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label={user?.name ? `${user.name} — Dashboard` : 'Dashboard'}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold rounded-lg bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] hover:opacity-90 transition-opacity shrink-0"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span className="max-w-[110px] truncate">{user?.name || 'Dashboard'}</span>
+                  <span className="hidden sm:inline max-w-[110px] truncate">{user?.name || 'Dashboard'}</span>
                 </Link>
                 <button
                   onClick={logout}
                   title="Log Out"
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  className="hidden sm:flex w-9 h-9 rounded-full items-center justify-center text-zinc-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -198,34 +226,73 @@ export const Navbar = () => {
             ) : (
               <Link
                 to="/organization/login"
-                className="group relative overflow-hidden hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#09090B] dark:bg-[#FAFAFA] dark:text-[#09090B] rounded-lg transition-all duration-200 hover:opacity-90 active:scale-[0.97]"
+                className="group relative overflow-hidden inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white bg-[#09090B] dark:bg-[#FAFAFA] dark:text-[#09090B] rounded-lg transition-all duration-200 hover:opacity-90 active:scale-[0.97] shrink-0"
               >
-                <span>Owner Portal</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <span className="sm:hidden">Login</span>
+                <span className="hidden sm:inline">Owner Portal</span>
+                <ArrowRight className="w-3.5 h-3.5 hidden sm:inline group-hover:translate-x-0.5 transition-transform" />
               </Link>
             )}
 
             {/* Mobile Hamburger */}
             <button
+              ref={toggleBtnRef}
+              type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/[0.06] dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-menu"
+              className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/[0.06] dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
             >
-              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <AnimatePresence mode="wait" initial={false}>
+                {mobileOpen ? (
+                  <motion.span
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0, scale: 0.8 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 90, opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="inline-flex"
+                  >
+                    <X className="w-4 h-4" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="menu"
+                    initial={{ rotate: 90, opacity: 0, scale: 0.8 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: -90, opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="inline-flex"
+                  >
+                    <Menu className="w-4 h-4" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
+      {/* Compact Right-Aligned Mobile Popover right under the 3-line toggle */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto md:hidden mx-auto max-w-6xl mt-2 rounded-3xl bg-white/90 dark:bg-[#111114]/90 backdrop-blur-2xl border border-zinc-200/80 dark:border-white/10 shadow-xl p-3 space-y-1"
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, y: -10, scale: 0.92 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{
+              opacity: 0,
+              y: -10,
+              scale: 0.92,
+              transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] },
+            }}
+            className="pointer-events-auto md:hidden absolute right-0 top-full mt-2 w-52 origin-top-right z-50 rounded-2xl bg-white/95 dark:bg-[#111114]/95 backdrop-blur-xl border border-zinc-200/90 dark:border-white/10 shadow-xl p-1.5 space-y-0.5"
           >
             {NAV_LINKS.map((link) => {
               const active = isActiveLink(link.to);
@@ -233,47 +300,37 @@ export const Navbar = () => {
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`block px-4 py-2.5 rounded-2xl text-sm font-medium transition-colors ${
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-colors ${
                     active
                       ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
-                      : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/10'
+                      : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10'
                   }`}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  {active && <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />}
                 </Link>
               );
             })}
-            <div className="pt-2 mt-2 border-t border-zinc-200/70 dark:border-white/10 flex flex-col gap-1.5">
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    to="/organization/dashboard"
-                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#10B981] text-[#09090B] text-sm font-semibold"
-                  >
-                    <LayoutDashboard className="w-4 h-4" />
-                    <span>{user?.name || 'Dashboard'}</span>
-                  </Link>
-                  <button
-                    onClick={logout}
-                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-sm font-medium cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>Log Out</span>
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/organization/login"
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] text-sm font-semibold"
+            {isAuthenticated && (
+              <div className="pt-1 mt-1 border-t border-zinc-200/70 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-[13px] font-medium cursor-pointer"
                 >
-                  <span>Owner Portal</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              )}
-            </div>
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Log Out</span>
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </header>
   );
 };

@@ -300,7 +300,7 @@ export const ServicesPage = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Avg Time (min)</label>
-              <input type="number" min={1} max={180} value={formData.averageServiceTime} onChange={(e) => setFormData({ ...formData, averageServiceTime: e.target.value })} className={`${inputCls} font-mono`} />
+              <input type="number" min={1} max={300} value={formData.averageServiceTime} onChange={(e) => setFormData({ ...formData, averageServiceTime: e.target.value })} className={`${inputCls} font-mono`} />
             </div>
           </div>
           <div>
@@ -333,7 +333,7 @@ export const ServicesPage = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">Avg Time (min)</label>
-              <input type="number" min={1} max={180} value={formData.averageServiceTime} onChange={(e) => setFormData({ ...formData, averageServiceTime: e.target.value })} className={`${inputCls} font-mono`} />
+              <input type="number" min={1} max={300} value={formData.averageServiceTime} onChange={(e) => setFormData({ ...formData, averageServiceTime: e.target.value })} className={`${inputCls} font-mono`} />
             </div>
           </div>
           <div>

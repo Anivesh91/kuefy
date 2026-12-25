@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 
-const INTRO_SESSION_KEY = 'kuefy_intro_seen';
-
 // Choreography timings (ms)
 const QUEUE_DURATION_MS = 1120; // 2 crisp FIFO step-forward beats through the gate
 const ASSEMBLE_DURATION_MS = 760; // 5 queue dots swarm & snap into monumental "K"
@@ -17,16 +15,9 @@ const T_ASSEMBLE_START = QUEUE_DURATION_MS;
 const T_HOLD_START = T_ASSEMBLE_START + ASSEMBLE_DURATION_MS;
 const T_DISSOLVE_START = T_HOLD_START + HOLD_DURATION_MS;
 
-const shouldShowIntro = (pathname, search, reducedMotion) => {
+const shouldShowIntro = (pathname, reducedMotion) => {
   if (reducedMotion || typeof window === 'undefined') return false;
-  if (pathname !== '/') return false;
-  const params = new URLSearchParams(search);
-  if (params.get('intro') === '1') return true;
-  try {
-    return !window.sessionStorage.getItem(INTRO_SESSION_KEY);
-  } catch {
-    return true;
-  }
+  return pathname === '/';
 };
 
 const easeInOutCubic = (t) =>
@@ -45,12 +36,19 @@ export const KuefyPreloader = () => {
   const prefersReducedMotion = useReducedMotion();
 
   const [visible, setVisible] = useState(() =>
-    shouldShowIntro(pathname, search, prefersReducedMotion)
+    shouldShowIntro(pathname, prefersReducedMotion)
   );
   const [runKey, setRunKey] = useState(0);
   const canvasRef = useRef(null);
   const bgRef = useRef(null);
   const rootRef = useRef(null);
+
+  // Clear visibility immediately when navigating off "/" so cleanup cancels RAF & unlocks scroll
+  useEffect(() => {
+    if (pathname !== '/') {
+      setVisible(false);
+    }
+  }, [pathname]);
 
   // Allow explicit replay anytime via /?intro=1
   useEffect(() => {
@@ -70,12 +68,6 @@ export const KuefyPreloader = () => {
 
   useEffect(() => {
     if (!visible) return;
-
-    try {
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
 
     const canvas = canvasRef.current;
     const bgEl = bgRef.current;

@@ -261,6 +261,7 @@ const trackTicket = async (publicToken) => {
       completedAt: ticket.completedAt,
       cancelledAt: ticket.cancelledAt,
       noShowAt: ticket.noShowAt,
+      hasPushSubscription: Boolean(ticket.pushSubscription),
     },
     service: ticket.serviceId,
     organization: ticket.organizationId,

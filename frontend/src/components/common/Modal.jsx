@@ -48,7 +48,7 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-md' 
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6">{children}</div>
+            <div data-lenis-prevent className="p-6 max-h-[82vh] overflow-y-auto">{children}</div>
           </motion.div>
         </div>
       )}

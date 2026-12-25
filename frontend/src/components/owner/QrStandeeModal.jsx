@@ -292,7 +292,7 @@ export const QrStandeeModal = ({ isOpen, onClose, organization }) => {
           </div>
 
           {/* Standee Preview Window */}
-          <div className="p-6 sm:p-8 flex justify-center bg-zinc-100 dark:bg-black/40 overflow-y-auto max-h-[62vh]">
+          <div data-lenis-prevent className="p-6 sm:p-8 flex justify-center bg-zinc-100 dark:bg-black/40 overflow-y-auto max-h-[62vh]">
             <div
               id="kuefy-printable-area"
               className={`w-full bg-white text-[#09090B] rounded-3xl border-4 border-[#09090B] p-6 sm:p-8 shadow-xl flex flex-col items-center text-center transition-all ${

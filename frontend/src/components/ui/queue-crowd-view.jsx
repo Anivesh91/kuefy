@@ -70,6 +70,8 @@ const buildInitialQueue = () => {
 export const QueueCrowdView = ({ className = '' }) => {
   const containerRef = useRef(null);
   const deckRef = useRef(null);
+  const manualTimerRef = useRef(null);
+  const chimeTimerRef = useRef(null);
   if (!deckRef.current) {
     deckRef.current = buildInitialQueue();
   }
@@ -90,7 +92,11 @@ export const QueueCrowdView = ({ className = '' }) => {
   const playChime = useCallback(() => {
     if (playTurnChime({ volume: 0.18, duration: 0.7, delay: 0.14 })) {
       setChimeActive(true);
-      setTimeout(() => setChimeActive(false), 900);
+      if (chimeTimerRef.current) clearTimeout(chimeTimerRef.current);
+      chimeTimerRef.current = setTimeout(() => {
+        setChimeActive(false);
+        chimeTimerRef.current = null;
+      }, 900);
     }
   }, []);
 
@@ -126,15 +132,38 @@ export const QueueCrowdView = ({ className = '' }) => {
     setPhase('waiting');
   }, []);
 
-  /* Trigger manual call next from the live counter button */
+  /* Clear any pending manual timers on phase change or unmount */
+  useEffect(() => {
+    return () => {
+      if (manualTimerRef.current) {
+        clearTimeout(manualTimerRef.current);
+        manualTimerRef.current = null;
+      }
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    return () => {
+      if (chimeTimerRef.current) {
+        clearTimeout(chimeTimerRef.current);
+        chimeTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  /* Trigger manual call next from the live counter button (prevents overlapping transitions) */
   const handleManualCallNext = () => {
+    if (manualTimerRef.current) return;
     playChime();
     setPulseKey((k) => k + 1);
     if (phase === 'waiting') {
       setPhase('calling');
     } else if (phase === 'calling') {
       setPhase('served');
-      setTimeout(advanceQueue, 700);
+      manualTimerRef.current = setTimeout(() => {
+        manualTimerRef.current = null;
+        advanceQueue();
+      }, 700);
     } else {
       advanceQueue();
     }
@@ -195,16 +224,16 @@ export const QueueCrowdView = ({ className = '' }) => {
       onPointerLeave={() => setParallaxX(0)}
       className={`relative w-full h-[360px] sm:h-[400px] overflow-hidden select-none bg-transparent ${className}`}
     >
-      {/* Ambient emerald aura — seamlessly shares the hero's continuous grid & background */}
+      {/* Ambient emerald aura — masked cleanly to 0% before the bottom edge so no seam line appears */}
       <motion.div
         aria-hidden="true"
         animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.85, 0.55] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute right-[2%] bottom-[-110px] w-[580px] h-[440px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]"
+        className="pointer-events-none absolute right-[2%] bottom-[-40px] w-[580px] h-[440px] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)] [mask-image:linear-gradient(to_top,transparent_0%,transparent_12%,black_45%,black_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-[4%] bottom-[-120px] w-[500px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(113,113,122,0.12),transparent)] dark:bg-[radial-gradient(closest-side,rgba(52,211,153,0.08),transparent)]"
+        className="pointer-events-none absolute left-[4%] bottom-[-50px] w-[500px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(113,113,122,0.12),transparent)] dark:bg-[radial-gradient(closest-side,rgba(52,211,153,0.08),transparent)] [mask-image:linear-gradient(to_top,transparent_0%,transparent_12%,black_45%,black_100%)]"
       />
 
       {/* Soft left edge fade for walking sprites only */}
@@ -227,10 +256,10 @@ export const QueueCrowdView = ({ className = '' }) => {
         </button>
       </div>
 
-      {/* Layer 1: Calm Static Atmospheric Background Silhouettes (subtle opposite hover parallax only) */}
+      {/* Layer 1: Calm Static Atmospheric Background Silhouettes (lifted gently behind the crowd; opacity untouched) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-16 bottom-0 h-[260px] hidden sm:block overflow-hidden z-[1]"
+        className="pointer-events-none absolute -inset-x-16 bottom-0 sm:bottom-2 h-[260px] hidden sm:block overflow-hidden z-[1]"
         style={{
           transform: `translate3d(${-parallaxX * 1.1}px, 0, 0)`,
           transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -251,10 +280,10 @@ export const QueueCrowdView = ({ className = '' }) => {
         ))}
       </div>
 
-      {/* Layer 2: Seamless bottom feather dissolve (fades background & front crowd cleanly; Counter stays crisp above!) */}
+      {/* Layer 2: Subtle bottom edge dissolve (keeps people crisp; hides only the division line) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-[15] bg-gradient-to-t from-[#F8F9FA] via-[#F8F9FA]/55 to-transparent dark:from-[#09090B] dark:via-[#09090B]/55 dark:to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 sm:h-16 z-[15] bg-gradient-to-t from-[#F8F9FA] from-[4%] via-[#F8F9FA]/50 via-[45%] to-transparent dark:from-[#09090B] dark:from-[4%] dark:via-[#09090B]/50 dark:via-[45%] dark:to-transparent"
       />
 
       {/* Layer 3: Expanding Sonar Chime Wave from Counter */}
@@ -280,11 +309,11 @@ export const QueueCrowdView = ({ className = '' }) => {
         </AnimatePresence>
       </div>
 
-      {/* Layer 4: Ordered Live FIFO Queue Characters (no wrapper z-index so Counter stays crisp above bottom fade!) */}
-      <div className="relative max-w-7xl mx-auto h-full">
-        {/* Dedicated Queue Lane (strong responsive hover parallax left/right!) */}
+      {/* Layer 4: Ordered Live FIFO Queue Characters (grounded on the bottom division, below toolbar!) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 top-12 max-w-7xl mx-auto">
+        {/* Dedicated Queue Lane (tucked slightly past bottom-0 so torsos sit right on the blurred division!) */}
         <div
-          className="absolute left-2 sm:left-6 right-[158px] sm:right-[220px] lg:right-[240px] bottom-0 h-full z-10"
+          className="pointer-events-auto absolute left-2 sm:left-6 right-[158px] sm:right-[220px] lg:right-[240px] -bottom-[36px] sm:-bottom-[44px] h-full z-10"
           style={{
             transform: `translate3d(${parallaxX * 0.65}px, 0, 0)`,
             transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -452,14 +481,14 @@ export const QueueCrowdView = ({ className = '' }) => {
           </AnimatePresence>
         </div>
 
-        {/* Right-Anchored Service Counter Kiosk (floating cleanly above the bottom fade!) */}
-        <div className="absolute right-3 sm:right-6 lg:right-8 bottom-5 sm:bottom-6 z-30 flex flex-col items-end">
+        {/* Right-Anchored Service Counter Kiosk (grounded low, clean shadow that won't clip at the bottom!) */}
+        <div className="pointer-events-auto absolute right-3 sm:right-6 lg:right-8 bottom-3 sm:bottom-5 z-30 flex flex-col items-end">
           <motion.button
             type="button"
             onClick={handleManualCallNext}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="group relative w-[142px] sm:w-[196px] rounded-3xl bg-[#09090B] dark:bg-[#141418] text-white border border-white/10 dark:border-white/15 p-3.5 sm:p-5 shadow-[0_18px_48px_-14px_rgba(16,185,129,0.28)] text-left cursor-pointer"
+            className="group relative w-[142px] sm:w-[196px] rounded-3xl bg-[#09090B] dark:bg-[#141418] text-white border border-white/10 dark:border-white/15 p-3.5 sm:p-5 shadow-[0_8px_28px_-10px_rgba(16,185,129,0.22)] text-left cursor-pointer"
           >
             {/* Top active emerald accent strip */}
             <div

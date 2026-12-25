@@ -579,7 +579,15 @@ export const LoginPage = ({ initialMode }) => {
               <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-5">
                 If you registered with Google, click{' '}
                 <strong className="text-[#09090B] dark:text-white">Continue with Google</strong> to
-                sign back in immediately. For email accounts, contact your workspace administrator.
+                sign back in immediately. For email accounts (including sole workspace owners),
+                self-serve password reset is not available yet — please email{' '}
+                <a
+                  href="mailto:support@kuefy.com?subject=Kuefy%20Account%20Recovery"
+                  className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  support@kuefy.com
+                </a>{' '}
+                from your registered address for account recovery.
               </p>
               <button
                 type="button"

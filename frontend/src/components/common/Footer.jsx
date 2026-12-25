@@ -105,7 +105,7 @@ export const Footer = () => {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-2">
         {/* Top Links Grid */}
-        <BlurFade className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-zinc-200/70 dark:border-white/[0.06]">
+        <BlurFade className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8">
           <div className="md:col-span-5 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <KuefyLogoMark size="md" />
@@ -117,8 +117,8 @@ export const Footer = () => {
               Simple virtual queues for clinics, salons, labs, and service desks — less lobby waiting, more time for what matters.
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-700 dark:text-emerald-400">
-              <LiveSignalDot color="emerald" size="sm" />
-              <span>All queues live &amp; running</span>
+              <LiveSignalDot color="emerald" size="sm" pulse={false} />
+              <span>Real-time queue platform</span>
             </div>
           </div>
 

@@ -307,7 +307,13 @@ export const OrgSetupPage = () => {
                 </div>
 
                 <div className="pt-3 flex items-center justify-between">
-                  <Button type="button" variant="secondary" onClick={() => setStep(1)} className="!rounded-full">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={loading}
+                    onClick={() => !loading && setStep(1)}
+                    className="!rounded-full"
+                  >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back</span>
                   </Button>

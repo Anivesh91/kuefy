@@ -57,23 +57,25 @@ export const TicketTrackerPage = () => {
       return;
     }
     const perm = getNotificationPermission();
-    if (perm === 'granted') {
-      navigator.serviceWorker?.ready
-        ?.then((reg) => reg.pushManager.getSubscription())
-        ?.then((sub) => setPushStatus(sub ? 'subscribed' : 'unsubscribed'))
-        ?.catch(() => setPushStatus('unsubscribed'));
-    } else if (perm === 'denied') {
+    if (perm === 'denied') {
       setPushStatus('blocked');
+      return;
+    }
+    if (ticketData?.ticket?.hasPushSubscription) {
+      setPushStatus('subscribed');
     } else {
       setPushStatus('unsubscribed');
     }
-  }, []);
+  }, [ticketData?.ticket?.hasPushSubscription]);
 
   const handleEnablePush = async () => {
     try {
       setPushLoading(true);
       await registerPushForTicket(publicToken);
       setPushStatus('subscribed');
+      setTicketData((prev) =>
+        prev?.ticket ? { ...prev, ticket: { ...prev.ticket, hasPushSubscription: true } } : prev
+      );
     } catch (err) {
       console.warn('Push registration error:', err.message);
       if (getNotificationPermission() === 'denied') {
